@@ -158,9 +158,9 @@ export function FloatingContactCta({ hidden = false }: FloatingContactCtaProps) 
             {ch.tooltip}
           </span>
 
-          {/* Pulsing "Tư vấn" / "Chat" Pill next to Zalo */}
+          {/* Pulsing "Tư vấn" / "Chat" Pill next to Zalo on ultra-wide viewports so laptop controls stay unobstructed */}
           {ch.badge && (
-            <span className="mr-1.5 hidden items-center gap-1 rounded-full border border-[#0068FF]/25 bg-white/95 px-2.5 py-1 text-[10.5px] font-bold tracking-tight text-[#0068FF] shadow-md backdrop-blur-md transition-opacity group-hover:opacity-0 dark:border-[#60A5FA]/30 dark:bg-[#15151A]/95 dark:text-[#60A5FA] sm:inline-flex">
+            <span className="mr-1.5 hidden items-center gap-1 rounded-full border border-[#0068FF]/25 bg-white/95 px-2.5 py-1 text-[10.5px] font-bold tracking-tight text-[#0068FF] shadow-md backdrop-blur-md transition-opacity group-hover:opacity-0 dark:border-[#60A5FA]/30 dark:bg-[#15151A]/95 dark:text-[#60A5FA] 2xl:inline-flex">
               <span className="h-1.5 w-1.5 animate-ping rounded-full bg-[#22C55E]" />
               <span>{ch.badge}</span>
             </span>

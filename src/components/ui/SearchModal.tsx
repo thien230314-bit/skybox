@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, ArrowUpRight, Sparkles, ShoppingBag } from 'lucide-react';
 import { GARMENTS, SNEAKERS, formatVND } from '../../data/atelierData';
 import { useCart } from '../../context/CartContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { useModalScrollLock } from '../../hooks/useLenis';
 
 interface SearchModalProps {
@@ -23,6 +24,7 @@ const TRENDING_TAGS = [
 export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const navigate = useNavigate();
   const { addToCart } = useCart();
+  const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
@@ -96,7 +98,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Tìm áo hoodie, sweater Saigon, cardigan, giày sneaker..."
+                placeholder={t('Tìm áo hoodie, sweater Saigon, cardigan, giày sneaker...', 'Search hoodies, sweaters, cardigans, sneakers...')}
                 className="w-full bg-transparent text-sm font-medium text-[#111111] placeholder:text-[#6B6B6A] focus:outline-none sm:text-base"
               />
               {query && (
@@ -121,7 +123,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
             <div className="flex flex-wrap items-center gap-2 border-b border-[#111111]/10 bg-[#F5F5F4]/60 px-5 py-3">
               <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#9E1B24]">
                 <Sparkles size={12} />
-                Xu hướng:
+                {t('Xu hướng:', 'Trending:')}
               </span>
               {TRENDING_TAGS.map((tag) => (
                 <button
@@ -145,7 +147,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                 {/* Left 7 cols: Garments */}
                 <div className="md:col-span-7">
                   <p className="mb-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#6B6B6A]">
-                    TRANG PHỤC ({results.garments.length})
+                    {t(`TRANG PHỤC (${results.garments.length})`, `APPAREL (${results.garments.length})`)}
                   </p>
                   <div className="space-y-2.5">
                     {results.garments.map((g) => (
@@ -195,7 +197,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                 {/* Right 5 cols: Sneakers */}
                 <div className="md:col-span-5">
                   <p className="mb-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#6B6B6A]">
-                    GIÀY SNEAKER ({results.sneakers.length})
+                    {t(`GIÀY SNEAKER (${results.sneakers.length})`, `SNEAKERS (${results.sneakers.length})`)}
                   </p>
                   <div className="space-y-2.5">
                     {results.sneakers.map((s) => (
@@ -232,7 +234,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
             {/* Bottom Action Bar */}
             <div className="flex items-center justify-between border-t border-[#111111]/10 bg-[#F5F5F4]/50 px-5 py-3 text-xs">
               <span className="text-[#6B6B6A]">
-                Giao hỏa tốc 2H nội thành Sài Gòn & Hà Nội
+                {t('Giao hỏa tốc 2H nội thành Sài Gòn & Hà Nội', '2H Express Delivery in HCMC & Hanoi')}
               </span>
               <button
                 type="button"
@@ -242,7 +244,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                 }}
                 className="font-semibold text-[#111111] underline underline-offset-4 hover:text-[#9E1B24]"
               >
-                Xem tất cả trong Cửa Hàng →
+                {t('Xem tất cả trong Cửa Hàng →', 'View all in Store →')}
               </button>
             </div>
           </motion.div>

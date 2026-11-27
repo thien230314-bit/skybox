@@ -113,7 +113,10 @@ export function CartDrawer() {
             {confirmClearAll && items.length > 0 && (
               <div className="mx-4 mt-3 flex items-center justify-between gap-3 rounded-2xl border border-[#9E1B24]/25 bg-[#9E1B24]/10 px-4 py-3 text-xs">
                 <span className="font-medium text-[#111111]">
-                  Hủy toàn bộ {totalCount} sản phẩm trong giỏ?
+                  {t(
+                    `Hủy toàn bộ ${totalCount} sản phẩm trong giỏ?`,
+                    `Remove all ${totalCount} items from your bag?`
+                  )}
                 </span>
                 <div className="flex shrink-0 items-center gap-2">
                   <button
@@ -124,14 +127,14 @@ export function CartDrawer() {
                     }}
                     className="rounded-full bg-[#9E1B24] px-3 py-1 text-[10.5px] font-semibold uppercase text-[#FFFFFF] transition-all hover:opacity-90 active:scale-95"
                   >
-                    Xác nhận xóa
+                    {t('Xác nhận xóa', 'Clear all')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmClearAll(false)}
                     className="rounded-full border border-[#111111]/20 bg-[#FFFFFF] px-3 py-1 text-[10.5px] font-medium text-[#111111] transition-all hover:border-[#111111] active:scale-95"
                   >
-                    Giữ lại
+                    {t('Giữ lại', 'Keep')}
                   </button>
                 </div>
               </div>
@@ -144,11 +147,17 @@ export function CartDrawer() {
                   <Truck size={14} strokeWidth={1.5} className="shrink-0 text-[#9E1B24]" />
                   {remainingForFreeShip === 0 ? (
                     <span className="font-medium">
-                      Bạn được <strong className="text-[#9E1B24]">Miễn phí giao hỏa tốc 2H</strong>!
+                      {t('Bạn được ', 'Unlocked ')}{' '}
+                      <strong className="text-[#9E1B24]">
+                        {t('Miễn phí giao hỏa tốc 2H', 'Free 2H Express Delivery')}
+                      </strong>
+                      !
                     </span>
                   ) : (
                     <span>
-                      Thêm <strong>{formatVND(remainingForFreeShip)}</strong> để miễn phí giao hỏa tốc 2H
+                      {t('Thêm ', 'Add ')}
+                      <strong>{formatVND(remainingForFreeShip)}</strong>
+                      {t(' để miễn phí giao hỏa tốc 2H', ' more for Free 2H Express Delivery')}
                     </span>
                   )}
                 </div>
@@ -169,12 +178,17 @@ export function CartDrawer() {
             >
               {items.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center">
-                  <p className="label-micro text-[10px] text-[#6B6B6A]">GIỎ HÀNG ĐANG TRỐNG</p>
+                  <p className="label-micro text-[10px] text-[#6B6B6A]">
+                    {t('GIỎ HÀNG ĐANG TRỐNG', 'YOUR BAG IS EMPTY')}
+                  </p>
                   <h3 className="mt-2 font-display text-2xl font-semibold text-[#111111]">
-                    Chưa có thiết kế nào
+                    {t('Chưa có thiết kế nào', 'No items yet')}
                   </h3>
                   <p className="mt-2 max-w-xs text-sm leading-relaxed text-[#6B6B6A]">
-                    Khám phá Drop Thu Đông ’26 hoặc trải nghiệm gạt móc trên Sào đồ để chọn món đồ hợp gu bạn nhất.
+                    {t(
+                      'Khám phá Drop Thu Đông ’26 hoặc trải nghiệm gạt móc trên Sào đồ để chọn món đồ hợp gu bạn nhất.',
+                      'Explore our Autumn/Winter ’26 drops or browse the interactive store racks to find your fit.'
+                    )}
                   </p>
                   <button
                     type="button"
@@ -184,7 +198,7 @@ export function CartDrawer() {
                     }}
                     className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#111111] px-6 py-2.5 text-xs font-semibold text-white transition-all hover:bg-[#9E1B24] active:scale-95"
                   >
-                    <span>Xem giá treo cửa hàng</span>
+                    <span>{t('Xem giá treo cửa hàng', 'Browse Store Racks')}</span>
                     <ArrowRight size={13} strokeWidth={1.5} />
                   </button>
                 </div>
@@ -235,7 +249,7 @@ export function CartDrawer() {
                                 </button>
                               </div>
                               <p className="mt-0.5 text-[11px] text-[#6B6B6A]">
-                                Màu: {item.garment.colorway}
+                                {t('Màu:', 'Color:')} {item.garment.colorway}
                               </p>
 
                               {/* Inline Size Switcher right inside Cart */}
@@ -300,7 +314,7 @@ export function CartDrawer() {
                         {isConfirmingRemove && (
                           <div className="mt-2.5 flex items-center justify-between gap-2 rounded-2xl border border-[#9E1B24]/25 bg-[#9E1B24]/8 px-3.5 py-2.5 text-[11px]">
                             <span className="font-medium text-[#111111]">
-                              Bỏ sản phẩm này khỏi giỏ?
+                              {t('Bỏ sản phẩm này khỏi giỏ?', 'Remove this item from bag?')}
                             </span>
                             <div className="flex items-center gap-2">
                               <button
@@ -311,14 +325,14 @@ export function CartDrawer() {
                                 }}
                                 className="rounded-full bg-[#9E1B24] px-3 py-1 text-[10px] font-semibold uppercase text-[#FFFFFF] transition-all hover:opacity-90 active:scale-95"
                               >
-                                Xóa luôn
+                                {t('Xóa luôn', 'Remove')}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmRemoveKey(null)}
                                 className="rounded-full border border-[#111111]/20 bg-[#FFFFFF] px-3 py-1 text-[10px] font-medium text-[#111111] transition-all hover:border-[#111111] active:scale-95"
                               >
-                                Giữ lại
+                                {t('Giữ lại', 'Keep')}
                               </button>
                             </div>
                           </div>
@@ -335,11 +349,13 @@ export function CartDrawer() {
               <div className="border-t border-[#111111]/12 bg-[#F5F5F4]/55 px-6 py-5">
                 <div className="space-y-1.5 text-xs">
                   <div className="flex justify-between text-[#6B6B6A]">
-                    <span>Vận chuyển dự kiến</span>
-                    <span>{remainingForFreeShip === 0 ? 'Miễn phí' : '35.000₫'}</span>
+                    <span>{t('Vận chuyển dự kiến', 'Estimated Shipping')}</span>
+                    <span>{remainingForFreeShip === 0 ? t('Miễn phí', 'Free') : '35.000₫'}</span>
                   </div>
                   <div className="flex items-baseline justify-between border-t border-[#111111]/10 pt-3">
-                    <span className="text-xs font-semibold uppercase tracking-[0.1em]">Tạm tính</span>
+                    <span className="text-xs font-semibold uppercase tracking-[0.1em]">
+                      {t('Tạm tính', 'Subtotal')}
+                    </span>
                     <span className="font-display text-2xl font-bold tabular-nums text-[#111111]">
                       {formatVND(subtotal)}
                     </span>
@@ -351,7 +367,7 @@ export function CartDrawer() {
                   onClick={handleGoCheckout}
                   className="mt-4 w-full py-3.5"
                 >
-                  <span>Tiến hành thanh toán</span>
+                  <span>{t('Tiến hành thanh toán', 'Proceed to Checkout')}</span>
                   <ArrowRight size={14} strokeWidth={1.5} />
                 </MagneticButton>
                 <p className="mt-2.5 text-center text-[11px] text-[#6B6B6A]">

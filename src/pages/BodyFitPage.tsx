@@ -59,6 +59,7 @@ function MatchedProductCard({
   onQuickView: (garment: Garment) => void;
 }) {
   const { addToCart } = useCart();
+  const { t } = useLanguage();
   const imgRef = useRef<HTMLImageElement>(null);
   const [chosenSize, setChosenSize] = useState(item.recommendedSize);
   const [added, setAdded] = useState(false);
@@ -139,7 +140,7 @@ function MatchedProductCard({
           <div className="mt-0.5 flex items-center justify-between text-xs text-[#6B6B6A]">
             <span className="tabular-nums">{formatVND(item.price)}</span>
             <span className="text-[10.5px] font-medium text-[#9E1B24]">
-              Khớp {item.matchScore}% · {item.fitBadge}
+              {t(`Khớp ${item.matchScore}%`, `${item.matchScore}% Match`)}
             </span>
           </div>
 
@@ -171,7 +172,7 @@ function MatchedProductCard({
             onClick={handleAdd}
             className="shrink-0 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#111111] underline underline-offset-4 transition-colors hover:text-[#9E1B24]"
           >
-            {added ? `✓ Đã thêm ${chosenSize}` : `+ Thêm ${chosenSize}`}
+            {added ? t(`✓ Đã thêm ${chosenSize}`, `✓ Added ${chosenSize}`) : t(`+ Thêm ${chosenSize}`, `+ Add ${chosenSize}`)}
           </button>
         </div>
       </div>
@@ -182,7 +183,7 @@ function MatchedProductCard({
 export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart } = useCart();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   const initialZoneParam = searchParams.get('vung') as BodyZone | null;
   const [activeZone, setActiveZone] = useState<BodyZone>(
@@ -302,10 +303,10 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
 
   const footWidthText =
     profile.footWidth === 'wide'
-      ? 'Chân bè / Mu cao'
+      ? t('Chân bè / Mu cao', 'Wide / High Instep')
       : profile.footWidth === 'slim'
-      ? 'Chân thon gọn'
-      : 'Bình thường';
+      ? t('Chân thon gọn', 'Slim Foot')
+      : t('Bình thường', 'Standard');
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] pb-24 pt-[68px] text-[#111111] md:pt-[86px]">
@@ -343,7 +344,7 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
                       : 'border-[#111111]/15 bg-white text-[#111111] hover:border-[#111111] dark:border-white/15 dark:bg-[#1D1D24] dark:text-[#F4F4F5]'
                   }`}
                 >
-                  {preset.label.split(' · ')[0]}
+                  {(lang === 'en' ? preset.labelEn : preset.label).split(' · ')[0]}
                 </button>
               );
             })}
@@ -396,7 +397,7 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
                   activeZone === 'top' ? 'text-white/90 dark:!text-[#9E1B24]' : 'text-[#9E1B24]'
                 }`}
               >
-                {topRec.fitStyleLabel}
+                {lang === 'en' ? topRec.fitStyleLabelEn : topRec.fitStyleLabel}
               </p>
             </div>
             <div className="shrink-0 pl-3 text-right">
@@ -513,7 +514,10 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
             <div className="rounded-3xl border border-[#111111]/10 bg-[#FAFAFA] p-5">
               <div className="flex items-baseline justify-between gap-2">
                 <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#9E1B24]">
-                  Bản phối chuẩn dáng ({topRec.size} · {bottomRec.numericSize} · EU {shoeRec.size})
+                  {t(
+                    `Bản phối chuẩn dáng (${topRec.size} · ${bottomRec.numericSize} · EU ${shoeRec.size})`,
+                    `Tailored Outfit Set (${topRec.size} · ${bottomRec.numericSize} · EU ${shoeRec.size})`
+                  )}
                 </p>
                 <span className="text-xs font-bold tabular-nums text-[#111111]">
                   {formatVND(matched.outfitSet.totalPrice)}
@@ -522,9 +526,9 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
 
               <div className="mt-3 grid grid-cols-3 gap-2.5">
                 {[
-                  { item: matched.outfitSet.top, ref: outfitTopImgRef, label: 'Áo' },
-                  { item: matched.outfitSet.bottom, ref: outfitBottomImgRef, label: 'Quần' },
-                  { item: matched.outfitSet.shoe, ref: outfitShoeImgRef, label: 'Giày' },
+                  { item: matched.outfitSet.top, ref: outfitTopImgRef, label: t('Áo', 'Top') },
+                  { item: matched.outfitSet.bottom, ref: outfitBottomImgRef, label: t('Quần', 'Bottom') },
+                  { item: matched.outfitSet.shoe, ref: outfitShoeImgRef, label: t('Giày', 'Sneaker') },
                 ].map(({ item, ref, label }) => (
                   <div
                     key={item.id}
@@ -623,14 +627,14 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
                       }`}
                     >
                       <span className={`block text-xs font-bold ${selected ? 'dark:!text-[#111111]' : ''}`}>
-                        {opt.label}
+                        {lang === 'en' ? opt.labelEn : opt.label}
                       </span>
                       <span
                         className={`mt-1 block text-[11px] leading-snug ${
                           selected ? 'text-white/80 dark:!text-[#111111]/75' : 'text-[#6B7280] dark:text-[#A1A1AA]'
                         }`}
                       >
-                        {opt.hint}
+                        {lang === 'en' ? opt.hintEn : opt.hint}
                       </span>
                     </button>
                   );
@@ -836,17 +840,20 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
                   {/* Highlighted Reference Size Chart */}
                   <div>
                     <p className="mb-2 text-xs font-bold text-[#111111]">
-                      Bảng đối chiếu nhanh (dòng đậm là cỡ phù hợp với bạn)
+                      {t(
+                        'Bảng đối chiếu nhanh (dòng đậm là cỡ phù hợp với bạn)',
+                        'Quick Reference Chart (highlighted row matches your build)'
+                      )}
                     </p>
                     <div className="overflow-x-auto rounded-2xl border border-[#111111]/10 bg-white">
                       <table className="w-full text-left text-xs">
                         <thead className="border-b border-[#111111]/10 bg-[#F4F4F5] text-[11px] font-semibold text-[#52525B]">
                           <tr>
-                            <th className="px-3 py-2.5">Size Áo</th>
-                            <th className="px-3 py-2.5">Chiều cao</th>
-                            <th className="px-3 py-2.5">Cân nặng</th>
-                            <th className="px-3 py-2.5">Vòng eo</th>
-                            <th className="px-3 py-2.5">Size Quần</th>
+                            <th className="px-3 py-2.5">{t('Size Áo', 'Top Size')}</th>
+                            <th className="px-3 py-2.5">{t('Chiều cao', 'Height')}</th>
+                            <th className="px-3 py-2.5">{t('Cân nặng', 'Weight')}</th>
+                            <th className="px-3 py-2.5">{t('Vòng eo', 'Waist')}</th>
+                            <th className="px-3 py-2.5">{t('Size Quần', 'Bottom Size')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#111111]/8">
@@ -894,7 +901,7 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
                   : t(`Sản phẩm vừa dáng bạn (${visibleProducts.length} gợi ý)`, `Tailored Matches (${visibleProducts.length} picks)`)}
               </h2>
               <p className="mt-1 text-xs text-[#6B7280]">
-                {topRec.reason}
+                {lang === 'en' ? topRec.reasonEn : topRec.reason}
               </p>
             </div>
 

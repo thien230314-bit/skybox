@@ -7,6 +7,7 @@ import { formatVND } from '../../data/atelierData';
 import { MagneticButton } from '../motion/MagneticButton';
 import { useCart } from '../../context/CartContext';
 import { useCursor } from '../../context/CursorContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { useModalScrollLock } from '../../hooks/useLenis';
 import { getBaseGarmentId, resolveGarmentVariant } from '../../utils/variantHelper';
 import { WishlistHeartButton } from './WishlistHeartButton';
@@ -20,6 +21,7 @@ interface QuickViewModalProps {
 export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
   const { addToCart } = useCart();
   const { setCursor, resetCursor } = useCursor();
+  const { t } = useLanguage();
 
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -170,7 +172,7 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
                         : 'border-[#111111]/15 bg-[#FFFFFF]/92 text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-[#FFFFFF]'
                     }`}
                   >
-                    <span>{isViewingModel ? 'Xem ảnh sản phẩm' : 'Xem ảnh mẫu mặc'}</span>
+                    <span>{isViewingModel ? t('Xem ảnh sản phẩm', 'View Product') : t('Xem ảnh mẫu mặc', 'View on Model')}</span>
                   </button>
                 )}
 
@@ -258,7 +260,10 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
 
                 <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-[#111111]">
                   <span className="h-2 w-2 rounded-full bg-[#111111]" aria-hidden="true" />
-                  Còn hàng · Đủ size ({activeGarment.sizes.join(', ')}) · Giao hỏa tốc 2H
+                  {t(
+                    `Còn hàng · Đủ size (${activeGarment.sizes.join(', ')}) · Giao hỏa tốc 2H`,
+                    `In stock · Sizes (${activeGarment.sizes.join(', ')}) · 2H Express Delivery`
+                  )}
                 </p>
 
                 <p className="mt-3 text-sm leading-relaxed text-[#52525B] sm:text-base">
@@ -267,7 +272,7 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
 
                 <div className="mt-4 rounded-2xl border border-[#111111]/10 bg-[#F6F6F5]/75 px-4 py-3">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9E1B24]">
-                    CHI TIẾT CHẤT LIỆU
+                    {t('CHI TIẾT CHẤT LIỆU', 'FABRIC & CRAFT DETAILS')}
                   </p>
                   <p className="mt-0.5 text-xs leading-relaxed text-[#111111]">
                     {activeGarment.fabricNote} ({activeGarment.composition})
@@ -279,7 +284,7 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
                   <div className="mt-4">
                     <div className="mb-2 flex items-center justify-between text-xs">
                       <span className="font-semibold text-[#111111]">
-                        Màu sắc: {activeGarment.colorway}
+                        {t('Màu sắc:', 'Color:')} {activeGarment.colorway}
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -315,9 +320,9 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
                 <div className="mt-4">
                   <div className="mb-2 flex items-center justify-between text-xs">
                     <span className="font-semibold uppercase tracking-[0.1em] text-[#111111]">
-                      Chọn size
+                      {t('Chọn size', 'Select Size')}
                     </span>
-                    <span className="text-[#6B6B6A]">Màu: {activeGarment.colorway}</span>
+                    <span className="text-[#6B6B6A]">{t('Màu:', 'Color:')} {activeGarment.colorway}</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {activeGarment.sizes.map((size) => {
@@ -350,12 +355,12 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
                     {addedFeedback ? (
                       <>
                         <Check size={14} strokeWidth={1.75} />
-                        <span>Đã thêm vào giỏ hàng</span>
+                        <span>{t('Đã thêm vào giỏ hàng', 'Added to Bag')}</span>
                       </>
                     ) : (
                       <>
                         <ShoppingBag size={14} strokeWidth={1.5} />
-                        <span>Thêm vào giỏ — {formatVND(activeGarment.price)}</span>
+                        <span>{t('Thêm vào giỏ', 'Add to Bag')} — {formatVND(activeGarment.price)}</span>
                       </>
                     )}
                   </MagneticButton>
@@ -375,7 +380,7 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
                   onMouseLeave={resetCursor}
                   className="flex w-full items-center justify-center gap-1.5 py-1 text-xs font-medium uppercase tracking-[0.12em] text-[#111111] transition-colors hover:text-[#9E1B24]"
                 >
-                  <span>Xem trang chi tiết sản phẩm đầy đủ</span>
+                  <span>{t('Xem trang chi tiết sản phẩm đầy đủ', 'View Full Product Page')}</span>
                   <ArrowUpRight size={13} strokeWidth={1.5} />
                 </Link>
               </div>

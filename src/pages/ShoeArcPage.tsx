@@ -1170,7 +1170,7 @@ export function ShoeArcPage({ embedded = false }: ShoeArcPageProps) {
                         onClick={() => setActiveIdx(idx)}
                         className="text-[11px] font-semibold text-[#52525B] hover:text-[#111111]"
                       >
-                        {idx === activeIdx ? 'Đang xem chi tiết' : 'Xem thông số'}
+                        {idx === activeIdx ? t('Đang xem chi tiết', 'Inspecting Specs') : t('Xem thông số', 'View Specs')}
                       </button>
                       <div className="flex items-center gap-1.5">
                         <WishlistHeartButton
@@ -1188,7 +1188,7 @@ export function ShoeArcPage({ embedded = false }: ShoeArcPageProps) {
                           }}
                           className="rounded-full border border-[#111111]/20 bg-white px-3.5 py-1.5 text-[10.5px] font-semibold text-[#111111] transition-all hover:border-[#111111] hover:bg-[#111111] hover:text-[#FFFFFF] active:scale-95"
                         >
-                          + Thêm size {selectedSize}
+                          {t(`+ Thêm size ${selectedSize}`, `+ Add Size ${selectedSize}`)}
                         </button>
                       </div>
                     </div>

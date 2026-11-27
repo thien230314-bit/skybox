@@ -10,7 +10,9 @@ export type BodyShapeId = 'slim' | 'balanced' | 'belly' | 'athletic';
 export interface BodyShapeOption {
   id: BodyShapeId;
   label: string;
+  labelEn: string;
   hint: string;
+  hintEn: string;
   recommendedTopFit: TopFitPref;
   recommendedBottomFit: BottomFitPref;
 }
@@ -19,28 +21,36 @@ export const BODY_SHAPE_OPTIONS: BodyShapeOption[] = [
   {
     id: 'slim',
     label: 'Thon gọn',
+    labelEn: 'Slim',
     hint: 'Vai gọn, bụng phẳng',
+    hintEn: 'Narrow shoulders, flat stomach',
     recommendedTopFit: 'clean',
     recommendedBottomFit: 'highwaist',
   },
   {
     id: 'balanced',
     label: 'Cân đối',
+    labelEn: 'Balanced',
     hint: 'Tỷ lệ cơ thể phổ thông',
+    hintEn: 'Standard athletic proportion',
     recommendedTopFit: 'relaxed',
     recommendedBottomFit: 'wide',
   },
   {
     id: 'belly',
     label: 'Có bụng',
+    labelEn: 'Full Midsection',
     hint: 'Bụng tròn hoặc ngồi nhiều',
+    hintEn: 'Rounded waist or desk posture',
     recommendedTopFit: 'boxy',
     recommendedBottomFit: 'wide',
   },
   {
     id: 'athletic',
     label: 'Đậm người',
+    labelEn: 'Broad / Muscular',
     hint: 'Vai rộng, ngực & đùi nở',
+    hintEn: 'Broad shoulders, chest & thighs',
     recommendedTopFit: 'relaxed',
     recommendedBottomFit: 'wide',
   },
@@ -150,6 +160,7 @@ export function saveBodyProfile(profile: BodyProfile): void {
 export interface BodyPreset {
   id: string;
   label: string;
+  labelEn: string;
   summary: string;
   profile: BodyProfile;
 }
@@ -158,6 +169,7 @@ export const BODY_PRESETS: BodyPreset[] = [
   {
     id: 'slim-petite',
     label: 'Dáng mảnh · Gọn',
+    labelEn: 'Slim · Compact',
     summary: '1m63 · 51kg · Bụng 70cm · Eo 65cm · Chân 23.8cm',
     profile: {
       heightCm: 163,
@@ -175,12 +187,14 @@ export const BODY_PRESETS: BodyPreset[] = [
   {
     id: 'balanced-studio',
     label: 'Cân đối · Tiêu chuẩn',
+    labelEn: 'Balanced · Standard',
     summary: '1m73 · 66kg · Bụng 80cm · Eo 76cm · Chân 25.8cm',
     profile: { ...DEFAULT_BODY_PROFILE },
   },
   {
     id: 'relaxed-belly',
     label: 'Bụng đầy · Thích rộng',
+    labelEn: 'Relaxed · Full Midsection',
     summary: '1m71 · 78kg · Bụng 94cm · Eo 88cm · Chân bè 26.2cm',
     profile: {
       heightCm: 171,
@@ -198,6 +212,7 @@ export const BODY_PRESETS: BodyPreset[] = [
   {
     id: 'tall-athletic',
     label: 'Cao lớn · Vai rộng',
+    labelEn: 'Tall · Broad Shoulders',
     summary: '1m82 · 84kg · Ngực 108cm · Eo 86cm · Chân 27.4cm',
     profile: {
       heightCm: 182,
@@ -374,7 +389,9 @@ export function sneakerToGarment(sneaker: SneakerItem): Garment {
 export function recommendTopSize(profile: BodyProfile): {
   size: 'XS' | 'S' | 'M' | 'L' | 'XL';
   fitStyleLabel: string;
+  fitStyleLabelEn: string;
   reason: string;
+  reasonEn: string;
 } {
   // Use whichever measurement is stricter between chest and belly so shirts never pull across the midsection
   const effectiveTorso = Math.max(profile.chestCm, profile.bellyCm + 10);
@@ -407,12 +424,24 @@ export function recommendTopSize(profile: BodyProfile): {
       ? 'Phom vừa gọn tôn vai & eo'
       : 'Phom Relaxed thoải mái hằng ngày';
 
+  const fitStyleLabelEn =
+    profile.bellyCm >= 88
+      ? 'Boxy / Drop-shoulder drape for comfort'
+      : profile.topFitPref === 'clean'
+      ? 'Clean tailored fit for shoulders & waist'
+      : 'Relaxed everyday drape';
+
   const reason =
     profile.bellyCm >= 88
       ? `Vòng bụng ${profile.bellyCm}cm & ngực ${profile.chestCm}cm — chọn Size ${size} phom rộng vừa để phần thân suông, không bị bó khi ngồi.`
       : `Ngực ${profile.chestCm}cm, cao ${profile.heightCm}cm — Size ${size} cho độ rủ vai và chiều dài vạt cân đối nhất.`;
 
-  return { size, fitStyleLabel, reason };
+  const reasonEn =
+    profile.bellyCm >= 88
+      ? `Belly ${profile.bellyCm}cm & chest ${profile.chestCm}cm — Size ${size} relaxed drape keeps the torso clean and comfortable when seated.`
+      : `Chest ${profile.chestCm}cm, height ${profile.heightCm}cm — Size ${size} delivers balanced shoulder line and hem proportion.`;
+
+  return { size, fitStyleLabel, fitStyleLabelEn, reason, reasonEn };
 }
 
 export function recommendBottomSize(profile: BodyProfile): {

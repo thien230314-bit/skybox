@@ -21,6 +21,7 @@ import { MagneticButton } from '../components/motion/MagneticButton';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useCursor } from '../context/CursorContext';
+import { useLanguage } from '../context/LanguageContext';
 import { getBaseGarmentId, resolveGarmentVariant } from '../utils/variantHelper';
 import {
   DEFAULT_BODY_PROFILE,
@@ -49,6 +50,7 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
   const { addToCart } = useCart();
   const { isWished, toggleWishlist } = useWishlist();
   const { setCursor, resetCursor } = useCursor();
+  const { t } = useLanguage();
 
   const baseId = id ? getBaseGarmentId(id) : '';
   const garment = GARMENTS.find((g) => g.id === baseId);
@@ -553,7 +555,7 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
                 className="h-12 flex-1"
               >
                 <ShoppingBag size={15} strokeWidth={1.5} />
-                <span>Thêm vào giỏ</span>
+                <span>{t('Thêm vào giỏ', 'Add to Bag')}</span>
               </MagneticButton>
 
               <button
@@ -576,7 +578,7 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
               className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#6B6B6A] hover:text-[#111111]"
             >
               <ArrowLeft size={13} />
-              <span>Quay lại giá treo {garment.category}</span>
+              <span>{t(`Quay lại giá treo ${garment.category}`, `Back to ${garment.category} Racks`)}</span>
             </Link>
 
             <button
@@ -587,25 +589,25 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
               className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#9E1B24] bg-[#9E1B24] text-xs font-semibold uppercase tracking-[0.14em] text-[#FFFFFF] transition-all hover:opacity-90 active:scale-95"
             >
               <Zap size={14} strokeWidth={1.5} />
-              <span>Mua ngay — {formatVND(activeGarment.price * quantity)}</span>
+              <span>{t('Mua ngay', 'Buy Now')} — {formatVND(activeGarment.price * quantity)}</span>
             </button>
 
             {/* Technical Material Ledger */}
             <dl className="mt-7 overflow-hidden rounded-2xl border border-[#111111]/10 bg-[#F4F4F5]/55 px-4 text-xs">
               <div className="flex justify-between gap-4 border-b border-[#111111]/10 py-3">
-                <dt className="font-medium text-[#6B6B6A]">Chất liệu</dt>
+                <dt className="font-medium text-[#6B6B6A]">{t('Chất liệu', 'Composition')}</dt>
                 <dd className="text-right font-medium text-[#111111]">{garment.composition}</dd>
               </div>
               <div className="flex justify-between gap-4 border-b border-[#111111]/10 py-3">
-                <dt className="font-medium text-[#6B6B6A]">Định lượng vải</dt>
+                <dt className="font-medium text-[#6B6B6A]">{t('Định lượng vải', 'Fabric Weight')}</dt>
                 <dd className="text-right font-medium text-[#111111]">{garment.weight}</dd>
               </div>
               <div className="flex justify-between gap-4 border-b border-[#111111]/10 py-3">
-                <dt className="font-medium text-[#6B6B6A]">Màu sắc</dt>
+                <dt className="font-medium text-[#6B6B6A]">{t('Màu sắc', 'Colorway')}</dt>
                 <dd className="text-right font-medium text-[#111111]">{garment.colorway}</dd>
               </div>
               <div className="flex justify-between gap-4 py-3">
-                <dt className="font-medium text-[#6B6B6A]">Xuất xứ</dt>
+                <dt className="font-medium text-[#6B6B6A]">{t('Xuất xứ', 'Origin')}</dt>
                 <dd className="text-right font-medium text-[#111111]">{garment.origin}</dd>
               </div>
             </dl>
@@ -614,15 +616,15 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
             <div className="mt-4 space-y-2.5 rounded-2xl border border-[#111111]/8 bg-[#F4F4F5]/80 p-4 text-xs text-[#111111]">
               <div className="flex items-center gap-2.5">
                 <Truck size={15} strokeWidth={1.5} className="text-[#9E1B24]" />
-                <span>Giao hỏa tốc 2H tại TP.HCM & Hà Nội (Freeship đơn từ 3.000.000₫)</span>
+                <span>{t('Giao hỏa tốc 2H tại TP.HCM & Hà Nội (Freeship đơn từ 3.000.000₫)', '2H Express Delivery in HCMC & Hanoi (Free over 3,000,000₫)')}</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <RefreshCw size={15} strokeWidth={1.5} className="text-[#9E1B24]" />
-                <span>Đổi size hoặc đổi mẫu miễn phí trong vòng 14 ngày</span>
+                <span>{t('Đổi size hoặc đổi mẫu miễn phí trong vòng 14 ngày', 'Free 14-day size or style exchange')}</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <ShieldCheck size={15} strokeWidth={1.5} className="text-[#9E1B24]" />
-                <span>Tặng túi vải bảo quản & bảo hành đường may trọn đời</span>
+                <span>{t('Tặng túi vải bảo quản & bảo hành đường may trọn đời', 'Includes dust bag & lifetime stitching warranty')}</span>
               </div>
             </div>
           </div>
@@ -633,17 +635,17 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
           <div className="mb-8 flex items-end justify-between">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9E1B24]">
-                PHỐI ĐỒ CÙNG PHONG CÁCH
+                {t('PHỐI ĐỒ CÙNG PHONG CÁCH', 'STYLE WITH THIS PIECE')}
               </p>
               <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
-                Có thể bạn cũng thích
+                {t('Có thể bạn cũng thích', 'You May Also Like')}
               </h2>
             </div>
             <Link
               to="/gia-treo"
               className="text-xs font-semibold uppercase tracking-[0.12em] text-[#6B6B6A] hover:text-[#111111]"
             >
-              Xem tất cả →
+              {t('Xem tất cả →', 'View All →')}
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">

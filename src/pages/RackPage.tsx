@@ -545,7 +545,7 @@ const ShopRackRail = React.memo(function ShopRackRail({
 
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               <span className="hidden text-[10.5px] text-[#6B7280] xl:inline">
-                Chọn nhanh size:
+                <BText vi="Chọn nhanh size:" en="Quick size:" />
               </span>
               {dockGarment.sizes.slice(0, 4).map((sz) => {
                 const isJustQuickAdded = quickAddedTag === `${dockGarment.id}-${sz}`;
@@ -572,14 +572,14 @@ const ShopRackRail = React.memo(function ShopRackRail({
                 }
                 className="rounded-full border border-[#111111]/18 bg-white px-3 py-1.5 text-[11px] font-semibold text-[#111111] transition-all hover:border-[#111111] hover:bg-[#F4F4F5] active:scale-95"
               >
-                Phối thử
+                <BText vi="Phối thử" en="Try Look" />
               </button>
               <button
                 type="button"
                 onClick={() => onSelect(dockGarment, shelf.kind, items)}
                 className="rounded-full bg-[#111111] px-3.5 py-1.5 text-[11px] font-semibold text-white transition-all hover:bg-[#27272A] active:scale-95"
               >
-                Chi tiết · {formatVND(dockGarment.price)}
+                <BText vi="Chi tiết" en="Details" /> · {formatVND(dockGarment.price)}
               </button>
               <WishlistHeartButton
                 itemId={getBaseGarmentId(dockGarment.id)}
@@ -2075,10 +2075,10 @@ export function RackPage({ onQuickView, embedded = false }: RackPageProps) {
                         {justAdded ? (
                           <>
                             <Check size={14} />
-                            <span>Đã thêm vào giỏ hàng</span>
+                            <span>{t('Đã thêm vào giỏ hàng', 'Added to Bag')}</span>
                           </>
                         ) : (
-                          <span>Thêm vào giỏ hàng — {formatVND(activeSelectedGarment.price)}</span>
+                          <span>{t('Thêm vào giỏ hàng', 'Add to Bag')} — {formatVND(activeSelectedGarment.price)}</span>
                         )}
                       </button>
                       <WishlistHeartButton
