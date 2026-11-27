@@ -232,9 +232,9 @@ function AtelierShell() {
               onClick={() => scrollTo(0)}
               aria-label={t('Cuộn lên đầu trang', 'Back to top')}
               title={t('Lên đầu trang', 'Back to top')}
-              className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[#111111]/15 bg-[#FFFFFF]/92 text-[#111111] shadow-lg backdrop-blur-md transition-all hover:bg-[#111111] hover:text-[#FFFFFF] active:scale-95 dark:border-white/15 dark:bg-[#15151A]/95 dark:text-[#F4F4F5] sm:rounded-2xl"
+              className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#111111] text-white shadow-[0_10px_28px_rgba(17,17,17,0.28)] ring-2 ring-white/90 transition-all hover:bg-[#9E1B24] active:scale-95 dark:bg-[#F4F4F5] dark:!text-[#111111] dark:shadow-[0_10px_28px_rgba(255,255,255,0.2)] dark:ring-[#0D0D10] dark:hover:bg-[#9E1B24] dark:hover:!text-white sm:h-12 sm:w-12 sm:rounded-2xl"
             >
-              <ArrowUp size={15} strokeWidth={1.6} />
+              <ArrowUp size={18} strokeWidth={2.2} />
             </button>
           </motion.div>
         )}

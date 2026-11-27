@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -174,9 +174,9 @@ export function Navbar() {
     return false;
   };
 
-  const handleToggleThemeAnimated = () => {
+  const handleToggleThemeAnimated = (e: MouseEvent<HTMLButtonElement>) => {
     setThemeBurstKey((k) => k + 1);
-    toggleTheme();
+    toggleTheme(e.currentTarget);
   };
 
   return (
