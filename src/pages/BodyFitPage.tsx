@@ -14,6 +14,7 @@ import { Garment } from '../types/atelier';
 import { formatVND } from '../data/atelierData';
 import { WishlistHeartButton } from '../components/ui/WishlistHeartButton';
 import { getBaseGarmentId } from '../utils/variantHelper';
+import { localizeCatalogText } from '../utils/catalogI18n';
 import {
   BODY_PRESETS,
   BODY_SHAPE_OPTIONS,
@@ -59,7 +60,7 @@ function MatchedProductCard({
   onQuickView: (garment: Garment) => void;
 }) {
   const { addToCart } = useCart();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const imgRef = useRef<HTMLImageElement>(null);
   const [chosenSize, setChosenSize] = useState(item.recommendedSize);
   const [added, setAdded] = useState(false);
@@ -115,7 +116,7 @@ function MatchedProductCard({
               to={item.detailRoute}
               className="truncate text-[13px] font-semibold text-[#111111] transition-colors hover:text-[#9E1B24]"
             >
-              {item.title}
+              {localizeCatalogText(item.title, lang)}
             </Link>
             <div className="flex shrink-0 items-center gap-1.5">
               <WishlistHeartButton

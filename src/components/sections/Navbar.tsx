@@ -21,6 +21,7 @@ import { useAuth, getUserInitials } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { SearchModal } from '../ui/SearchModal';
 import { GARMENTS, SNEAKERS, formatVND } from '../../data/atelierData';
+import { localizeCatalogText } from '../../utils/catalogI18n';
 
 type MegaMenuKey = 'nam' | 'nu' | 'giay' | null;
 
@@ -564,10 +565,10 @@ export function Navbar() {
                                 />
                               </div>
                               <p className="mt-2 truncate text-xs font-semibold text-[#111111] dark:text-[#F4F4F5]">
-                                {g.name}
+                                {localizeCatalogText(g.name, lang)}
                               </p>
                               <p className="truncate text-[10.5px] text-[#6B7280] dark:text-[#A1A1AA]">
-                                {g.colorway}
+                                {localizeCatalogText(g.colorway, lang)}
                               </p>
                               <p className="mt-1 text-xs font-bold tabular-nums text-[#111111] dark:text-white">
                                 {formatVND(g.price)}

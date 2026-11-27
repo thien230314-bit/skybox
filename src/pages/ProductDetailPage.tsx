@@ -23,6 +23,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useCursor } from '../context/CursorContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getBaseGarmentId, resolveGarmentVariant } from '../utils/variantHelper';
+import { localizeCatalogText, localizeGarment } from '../utils/catalogI18n';
 import {
   DEFAULT_BODY_PROFILE,
   estimateMeasurementsFromHeightWeight,
@@ -50,7 +51,7 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
   const { addToCart } = useCart();
   const { isWished, toggleWishlist } = useWishlist();
   const { setCursor, resetCursor } = useCursor();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   const baseId = id ? getBaseGarmentId(id) : '';
   const garment = GARMENTS.find((g) => g.id === baseId);
@@ -119,16 +120,16 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
   };
 
   const activeGarment = useMemo(
-    () => (garment ? resolveGarmentVariant(garment, variantIdx) : null),
-    [garment, variantIdx]
+    () => (garment ? localizeGarment(resolveGarmentVariant(garment, variantIdx), lang) : null),
+    [garment, variantIdx, lang]
   );
 
   const genderBadgeLabel =
     garment?.gender === 'unisex'
-      ? 'Nam & Nữ đều mặc được'
+      ? t('Nam & Nữ đều mặc được', 'Unisex Fit')
       : garment?.gender === 'nu'
-      ? 'Thiết kế Nữ'
-      : 'Thiết kế Nam';
+      ? t('Thiết kế Nữ', "Women's Fit")
+      : t('Thiết kế Nam', "Men's Fit");
   const rackHref = `/gia-treo${garment?.rackGroup ? `?ke=${encodeURIComponent(garment.rackGroup)}` : ''}`;
 
   if (!garment || !activeGarment) {
@@ -578,7 +579,7 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
               className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#6B6B6A] hover:text-[#111111]"
             >
               <ArrowLeft size={13} />
-              <span>{t(`Quay lại giá treo ${garment.category}`, `Back to ${garment.category} Racks`)}</span>
+              <span>{t(`Quay lại giá treo ${localizeCatalogText(garment.category, lang)}`, `Back to ${localizeCatalogText(garment.category, lang)} Racks`)}</span>
             </Link>
 
             <button
@@ -604,7 +605,7 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
               </div>
               <div className="flex justify-between gap-4 border-b border-[#111111]/10 py-3">
                 <dt className="font-medium text-[#6B6B6A]">{t('Màu sắc', 'Colorway')}</dt>
-                <dd className="text-right font-medium text-[#111111]">{garment.colorway}</dd>
+                <dd className="text-right font-medium text-[#111111]">{activeGarment.colorway}</dd>
               </div>
               <div className="flex justify-between gap-4 py-3">
                 <dt className="font-medium text-[#6B6B6A]">{t('Xuất xứ', 'Origin')}</dt>

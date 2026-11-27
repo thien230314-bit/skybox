@@ -5,6 +5,7 @@ import { X, Plus, Minus, Trash2, ArrowRight, Truck } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatVND } from '../../data/atelierData';
+import { localizeCatalogText } from '../../utils/catalogI18n';
 import { MagneticButton } from '../motion/MagneticButton';
 import { useModalScrollLock } from '../../hooks/useLenis';
 
@@ -12,7 +13,7 @@ const FREE_SHIP_THRESHOLD = 3000000;
 
 export function CartDrawer() {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const {
     items,
     isOpen,
@@ -237,7 +238,7 @@ export function CartDrawer() {
                             <div>
                               <div className="flex items-start justify-between gap-2">
                                 <h3 className="line-clamp-2 text-sm font-medium leading-snug text-[#111111]">
-                                  {item.garment.name}
+                                  {localizeCatalogText(item.garment.name, lang)}
                                 </h3>
                                 <button
                                   type="button"
@@ -249,7 +250,7 @@ export function CartDrawer() {
                                 </button>
                               </div>
                               <p className="mt-0.5 text-[11px] text-[#6B6B6A]">
-                                {t('Màu:', 'Color:')} {item.garment.colorway}
+                                {t('Màu:', 'Color:')} {localizeCatalogText(item.garment.colorway, lang)}
                               </p>
 
                               {/* Inline Size Switcher right inside Cart */}
@@ -371,7 +372,9 @@ export function CartDrawer() {
                   <ArrowRight size={14} strokeWidth={1.5} />
                 </MagneticButton>
                 <p className="mt-2.5 text-center text-[11px] text-[#6B6B6A]">
-                  Nhập mã <strong className="text-[#111111]">SKYBOX10</strong> ở bước thanh toán để giảm 10%
+                  {t('Nhập mã ', 'Enter code ')}
+                  <strong className="text-[#111111]">SKYBOX10</strong>
+                  {t(' ở bước thanh toán để giảm 10%', ' at checkout for 10% off')}
                 </p>
               </div>
             )}

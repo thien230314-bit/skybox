@@ -14,6 +14,7 @@ import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
 import { WishlistHeartButton } from '../components/ui/WishlistHeartButton';
 import { getBaseGarmentId } from '../utils/variantHelper';
+import { localizeCatalogText } from '../utils/catalogI18n';
 
 interface LookbookPageProps {
   onSelectGarment: (garment: Garment, enableLoupe?: boolean) => void;
@@ -30,7 +31,7 @@ const LINEUP_SLOTS = [
 
 export function LookbookPage({ embedded = false }: LookbookPageProps) {
   const { addToCart } = useCart();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [searchParams] = useSearchParams();
   const rawGender = searchParams.get('gioi-tinh');
 
@@ -395,7 +396,7 @@ export function LookbookPage({ embedded = false }: LookbookPageProps) {
                       to={`/san-pham/${topGarment.id}`}
                       className="mt-0.5 line-clamp-1 block text-xs font-semibold text-[#111111] hover:underline"
                     >
-                      {topGarment.name}
+                      {localizeCatalogText(topGarment.name, lang)}
                     </Link>
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <div className="flex flex-wrap gap-1">
@@ -536,7 +537,7 @@ export function LookbookPage({ embedded = false }: LookbookPageProps) {
                       to={`/san-pham/${activeLook.items.pantsId}`}
                       className="mt-0.5 line-clamp-1 block text-xs font-semibold text-[#111111] hover:underline"
                     >
-                      {pantsGarment?.name ?? activeLook.items.pantsName}
+                      {localizeCatalogText(pantsGarment?.name ?? activeLook.items.pantsName, lang)}
                     </Link>
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <div className="flex flex-wrap gap-1">

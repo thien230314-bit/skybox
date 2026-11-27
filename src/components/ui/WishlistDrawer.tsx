@@ -9,12 +9,13 @@ import { useModalScrollLock } from '../../hooks/useLenis';
 import { GARMENTS, SNEAKERS, formatVND } from '../../data/atelierData';
 import { sneakerToGarment } from '../../data/bodyFitData';
 import { Garment } from '../../types/atelier';
+import { localizeGarment } from '../../utils/catalogI18n';
 
 export function WishlistDrawer() {
   const { wishlistIds, getWishedSize, updateWishlistSize, isOpen, closeWishlist, toggleWishlist } =
     useWishlist();
   const { addToCart, openCart } = useCart();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const dialogRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef<Record<string, HTMLLIElement | null>>({});
   useModalScrollLock(isOpen, dialogRef);
@@ -116,6 +117,7 @@ export function WishlistDrawer() {
               ) : (
                 <ul className="divide-y divide-[#111111]/10">
                   {items.map((g) => {
+                    const displayG = localizeGarment(g, lang);
                     const isSneaker = sneakerIdSet.has(g.id);
                     const itemHref = isSneaker ? '/giay' : `/san-pham/${g.id}`;
                     const savedSize =
@@ -137,7 +139,7 @@ export function WishlistDrawer() {
                         >
                           <img
                             src={g.cutout.cutoutUrl || g.angles[0]?.src}
-                            alt={g.name}
+                            alt={displayG.name}
                             className="max-h-full w-auto object-contain"
                           />
                         </Link>
@@ -148,7 +150,7 @@ export function WishlistDrawer() {
                               onClick={closeWishlist}
                               className="truncate text-sm font-medium text-[#111111] hover:text-[#9E1B24]"
                             >
-                              {g.name}
+                              {displayG.name}
                             </Link>
                             <button
                               type="button"
@@ -160,7 +162,7 @@ export function WishlistDrawer() {
                             </button>
                           </div>
                           <p className="mt-0.5 text-xs text-[#6B6B6A]">
-                            {g.colorway} · Size <span className="font-semibold text-[#111111]">{savedSize}</span>
+                            {displayG.colorway} · Size <span className="font-semibold text-[#111111]">{savedSize}</span>
                           </p>
                           <div className="mt-1.5 flex flex-wrap gap-1">
                             {sizeOptions.map((sz) => {

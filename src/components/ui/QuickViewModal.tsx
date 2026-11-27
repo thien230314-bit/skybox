@@ -10,6 +10,7 @@ import { useCursor } from '../../context/CursorContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useModalScrollLock } from '../../hooks/useLenis';
 import { getBaseGarmentId, resolveGarmentVariant } from '../../utils/variantHelper';
+import { localizeCatalogText, localizeGarment } from '../../utils/catalogI18n';
 import { WishlistHeartButton } from './WishlistHeartButton';
 
 interface QuickViewModalProps {
@@ -21,7 +22,7 @@ interface QuickViewModalProps {
 export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
   const { addToCart } = useCart();
   const { setCursor, resetCursor } = useCursor();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -45,8 +46,8 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
   }, [garment]);
 
   const activeGarment = useMemo(
-    () => (garment ? resolveGarmentVariant(garment, selectedVariantIdx) : null),
-    [garment, selectedVariantIdx]
+    () => (garment ? localizeGarment(resolveGarmentVariant(garment, selectedVariantIdx), lang) : null),
+    [garment, selectedVariantIdx, lang]
   );
 
   useEffect(() => {
@@ -308,7 +309,7 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
                               className="h-3 w-3 rounded-full border border-black/15"
                               style={{ backgroundColor: variant.hex }}
                             />
-                            <span>{variant.name}</span>
+                            <span>{localizeCatalogText(variant.name, lang)}</span>
                           </button>
                         );
                       })}

@@ -6,6 +6,7 @@ import { GARMENTS, SNEAKERS, formatVND } from '../../data/atelierData';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useModalScrollLock } from '../../hooks/useLenis';
+import { localizeCatalogText } from '../../utils/catalogI18n';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -24,7 +25,7 @@ const TRENDING_TAGS = [
 export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const navigate = useNavigate();
   const { addToCart } = useCart();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
@@ -172,9 +173,11 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                             />
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-bold text-[#111111]">{g.name}</p>
+                            <p className="truncate text-sm font-bold text-[#111111]">
+                              {localizeCatalogText(g.name, lang)}
+                            </p>
                             <p className="truncate text-xs text-[#6B6B6A]">
-                              {g.colorway} · {formatVND(g.price)}
+                              {localizeCatalogText(g.colorway, lang)} · {formatVND(g.price)}
                             </p>
                           </div>
                         </button>

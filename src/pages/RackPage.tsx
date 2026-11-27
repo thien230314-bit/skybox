@@ -12,6 +12,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 import { useModalScrollLock } from '../hooks/useLenis';
 import { getBaseGarmentId, resolveGarmentVariant } from '../utils/variantHelper';
+import { localizeCatalogText, localizeGarment } from '../utils/catalogI18n';
 
 interface RackPageProps {
   onQuickView: (garment: Garment) => void;
@@ -183,6 +184,7 @@ const ShopRackRail = React.memo(function ShopRackRail({
   onPickForOutfit,
   onQuickAddSize,
 }: ShopRackRailProps) {
+  const { lang } = useLanguage();
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [focusedIdx, setFocusedIdx] = useState<number>(0);
   const [hoverFrame, setHoverFrame] = useState(0);
@@ -201,8 +203,8 @@ const ShopRackRail = React.memo(function ShopRackRail({
   const baseDockGarment = items[activeIdx] ?? items[0] ?? null;
   const dockVariantIdx = baseDockGarment ? previewVariants[baseDockGarment.id] ?? 0 : 0;
   const dockGarment = useMemo(
-    () => (baseDockGarment ? resolveGarmentVariant(baseDockGarment, dockVariantIdx) : null),
-    [baseDockGarment, dockVariantIdx]
+    () => (baseDockGarment ? localizeGarment(resolveGarmentVariant(baseDockGarment, dockVariantIdx), lang) : null),
+    [baseDockGarment, dockVariantIdx, lang]
   );
   const dockFrames = useMemo(() => {
     if (!dockGarment) return [];
@@ -508,7 +510,7 @@ const ShopRackRail = React.memo(function ShopRackRail({
               </span>
               {(dockGarment.gender === 'unisex' || shelf.gender === 'unisex') && (
                 <span className="rounded-full bg-[#F4F4F5] px-2 py-0.5 text-[10px] font-bold text-[#111111]">
-                  Nam &amp; Nữ
+                  <BText vi="Nam & Nữ" en="Unisex" />
                 </span>
               )}
               <span className="max-w-[180px] truncate text-xs font-semibold text-[#111111]">
@@ -981,8 +983,8 @@ export function RackPage({ onQuickView, embedded = false }: RackPageProps) {
   useModalScrollLock(Boolean(selectedState), detailModalRef);
 
   const activeSelectedGarment = useMemo(
-    () => (selectedState ? resolveGarmentVariant(selectedState.garment, variantIdx) : null),
-    [selectedState, variantIdx]
+    () => (selectedState ? localizeGarment(resolveGarmentVariant(selectedState.garment, variantIdx), lang) : null),
+    [selectedState, variantIdx, lang]
   );
 
   const handleOpenGarment = useCallback(
@@ -2036,7 +2038,7 @@ export function RackPage({ onQuickView, embedded = false }: RackPageProps) {
                                   className="h-3 w-3 rounded-full border border-black/15"
                                   style={{ backgroundColor: v.hex }}
                                 />
-                                <span>{v.name}</span>
+                                <span>{localizeCatalogText(v.name, lang)}</span>
                               </button>
                             ))}
                           </div>

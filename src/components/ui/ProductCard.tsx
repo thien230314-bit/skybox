@@ -8,6 +8,7 @@ import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useIsDesktopPointer } from '../../hooks/useMediaQuery';
 import { getBaseGarmentId, resolveGarmentVariant } from '../../utils/variantHelper';
+import { localizeCatalogText, localizeGarment } from '../../utils/catalogI18n';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface ProductCardProps {
@@ -26,7 +27,7 @@ export const ProductCard = React.memo(function ProductCard({
   const cardRef = useRef<HTMLDivElement>(null);
   const { addToCart } = useCart();
   const { isWished, toggleWishlist } = useWishlist();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const isDesktop = useIsDesktopPointer();
 
   const [hovered, setHovered] = useState(false);
@@ -36,8 +37,8 @@ export const ProductCard = React.memo(function ProductCard({
   const [justAdded, setJustAdded] = useState(false);
 
   const activeGarment = useMemo(
-    () => resolveGarmentVariant(garment, variantIdx),
-    [garment, variantIdx]
+    () => localizeGarment(resolveGarmentVariant(garment, variantIdx), lang),
+    [garment, variantIdx, lang]
   );
 
   const baseId = getBaseGarmentId(garment.id);
@@ -306,8 +307,8 @@ export const ProductCard = React.memo(function ProductCard({
                   <button
                     key={variant.name}
                     type="button"
-                    title={`Màu ${variant.name}`}
-                    aria-label={`Chọn màu ${variant.name}`}
+                    title={localizeCatalogText(variant.name, lang)}
+                    aria-label={localizeCatalogText(variant.name, lang)}
                     aria-pressed={selected}
                     onClick={(e) => {
                       e.preventDefault();
@@ -372,8 +373,8 @@ export const ProductCard = React.memo(function ProductCard({
           className="mt-2.5 flex min-h-[44px] w-full items-center justify-center rounded-full border border-[#111111]/15 py-2 text-xs font-semibold text-[#111111] transition-all active:scale-[0.97] active:bg-[#111111] active:text-white md:hidden"
         >
           {justAdded
-            ? '✓ Đã thêm vào giỏ'
-            : `+ Thêm nhanh (${activeGarment.sizes[1] ?? activeGarment.sizes[0]})`}
+            ? t('✓ Đã thêm vào giỏ', '✓ Added to Bag')
+            : `${t('+ Thêm nhanh', '+ Quick add')} (${activeGarment.sizes[1] ?? activeGarment.sizes[0]})`}
         </button>
       </div>
     </motion.article>
