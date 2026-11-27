@@ -83,12 +83,12 @@ export function useLenis(paused: boolean) {
     if (reducedMotion) return;
 
     const lenis = new Lenis({
-      duration: 0.92,
+      duration: 0.62,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 1.05,
+      wheelMultiplier: 1.15,
       touchMultiplier: 1.5,
       prevent: (node) => Boolean(node.closest('[data-lenis-prevent]')),
     });

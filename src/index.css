@@ -40,7 +40,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   html.dark {
@@ -53,12 +52,18 @@
     overflow-x: clip;
     background-color: #FFFFFF;
     color: #111111;
-    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   html.dark body {
     background-color: #0D0D10;
     color: #F4F4F5;
+  }
+
+  html.theme-switching,
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
   }
 
   ::selection {
@@ -339,10 +344,17 @@ html.dark .hover\:bg-\[\#ECEAE4\]:hover {
 
 .cta-ring-pulse {
   animation: cta-ring-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
 }
 
 .cta-ring-pulse-delay {
   animation: cta-ring-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) 0.9s infinite;
+  will-change: transform, opacity;
+}
+
+.rack-shelf-perf {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 460px;
 }
 
 .cta-dock-item:hover .cta-shake-strong,

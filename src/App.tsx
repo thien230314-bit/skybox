@@ -101,7 +101,7 @@ function AtelierShell() {
     }
 
     setRouteLoading(true);
-    const delayMs = firstMountRef.current ? 240 : 280;
+    const delayMs = firstMountRef.current ? 140 : 160;
     firstMountRef.current = false;
     const timer = window.setTimeout(() => setRouteLoading(false), delayMs);
     return () => window.clearTimeout(timer);
@@ -217,7 +217,7 @@ function AtelierShell() {
         hidden={!preloaderDone || cartOpen || wishlistOpen || isAuthModalOpen || Boolean(quickView)}
       />
 
-      {/* Floating Quick Back-to-Top Button centered cleanly at the bottom edge away from the CTA dock */}
+      {/* Floating Quick Back-to-Top Button anchored bottom-left away from center Outfit Dock & right CTA */}
       <AnimatePresence>
         {showBackTop && !cartOpen && !quickView && (
           <motion.div
@@ -225,7 +225,7 @@ function AtelierShell() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
-            className="pointer-events-none fixed inset-x-0 bottom-4 z-[75] flex justify-center sm:bottom-5"
+            className="pointer-events-none fixed bottom-4 left-4 z-[75] sm:bottom-5 sm:left-5"
           >
             <button
               type="button"
@@ -249,7 +249,7 @@ function AtelierShell() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-5 left-5 z-[250] flex flex-wrap items-center gap-3 rounded-full border border-[#111111]/20 bg-[#111111] px-4 py-2.5 text-[#FFFFFF] shadow-xl"
+            className="fixed bottom-20 left-4 z-[250] flex flex-wrap items-center gap-3 rounded-full border border-[#111111]/20 bg-[#111111] px-4 py-2.5 text-[#FFFFFF] shadow-xl sm:bottom-20 sm:left-5"
           >
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#9E1B24]" />
             <span className="max-w-[230px] truncate text-xs font-medium sm:max-w-xs">

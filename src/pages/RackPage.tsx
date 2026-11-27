@@ -296,7 +296,7 @@ const ShopRackRail = React.memo(function ShopRackRail({
           setSway(0);
         }
       }}
-      className="studio-alcove relative isolate overflow-hidden rounded-3xl border border-[#111111]/8 px-2.5 py-6 shadow-[0_14px_38px_rgba(17,17,17,0.04)] sm:px-6 sm:py-7"
+      className="studio-alcove rack-shelf-perf relative isolate overflow-hidden rounded-3xl border border-[#111111]/8 px-2.5 py-6 shadow-[0_14px_38px_rgba(17,17,17,0.04)] sm:px-6 sm:py-7"
     >
       {/* Shelf Header + Gender/Unisex Tag + Stepper Arrows */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1 text-xs sm:px-3">
