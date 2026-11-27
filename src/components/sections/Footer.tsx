@@ -141,8 +141,8 @@ export function Footer() {
               <p className="text-xs font-bold text-[#111111]">{t('Hệ thống cửa hàng', 'Flagship Stores')}</p>
               <ul className="mt-3.5 space-y-3 text-sm text-[#52525B]">
                 <li>
-                  <span className="block font-semibold text-[#111111]">{t('TP. Hồ Chí Minh', 'Ho Chi Minh City')}</span>
-                  <span className="text-xs">42 Xuân Thủy, Thảo Điền, Thủ Đức</span>
+                  <span className="block font-semibold text-[#111111]">{t('Nha Trang', 'Nha Trang')}</span>
+                  <span className="text-xs">120 Yên Lãng, Khánh Hòa</span>
                 </li>
                 <li>
                   <span className="block font-semibold text-[#111111]">{t('Hà Nội', 'Hanoi')}</span>
@@ -154,8 +154,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#111111]/10 py-5 text-xs text-[#6B7280]">
-          <span>{t('© 2026 Skybox Việt Nam. Bảo lưu mọi quyền.', '© 2026 Skybox Vietnam. All rights reserved.')}</span>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#111111]/10 pb-20 pt-5 text-xs text-[#6B7280] sm:pb-6 sm:pl-16 sm:pr-20">
+          <span>{t('© 2026 Skybox Việt Nam. Bản quyền thuộc về Thiên.', '© 2026 Skybox Vietnam. Copyright © Thiên.')}</span>
           <span>{t('Hotline hỗ trợ: 1900 6868', 'Support Hotline: 1900 6868')} · Instagram &amp; TikTok @skybox.vn</span>
         </div>
       </div>
