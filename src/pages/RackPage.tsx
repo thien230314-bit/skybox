@@ -6,9 +6,11 @@ import { GARMENTS, SHOP_SHELVES, SNEAKERS, ShopShelfConfig, formatVND } from '..
 import { Garment, GenderGroup, RackGroup } from '../types/atelier';
 import { CutoutGarment } from '../components/ui/CutoutGarment';
 import { ProductCard } from '../components/ui/ProductCard';
+import { WishlistHeartButton } from '../components/ui/WishlistHeartButton';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
+import { useModalScrollLock } from '../hooks/useLenis';
 import { getBaseGarmentId, resolveGarmentVariant } from '../utils/variantHelper';
 
 interface RackPageProps {
@@ -579,6 +581,12 @@ const ShopRackRail = React.memo(function ShopRackRail({
               >
                 Chi tiết · {formatVND(dockGarment.price)}
               </button>
+              <WishlistHeartButton
+                itemId={getBaseGarmentId(dockGarment.id)}
+                itemName={dockGarment.name}
+                preferredSize={dockGarment.sizes.includes('L') ? 'L' : dockGarment.sizes[0]}
+                size="sm"
+              />
             </div>
           </div>
         </div>
@@ -626,6 +634,8 @@ export function RackPage({ onQuickView, embedded = false }: RackPageProps) {
   const reducedMotion = usePrefersReducedMotion();
   const { pathname } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const detailModalRef = useRef<HTMLDivElement>(null);
+  const mirrorModalRef = useRef<HTMLDivElement>(null);
 
   const validShelfIds = useMemo(() => new Set(SHOP_SHELVES.map((s) => s.id)), []);
   const rawKeParam = !embedded ? searchParams.get('ke') : null;
@@ -943,6 +953,7 @@ export function RackPage({ onQuickView, embedded = false }: RackPageProps) {
   const [pairAdded, setPairAdded] = useState(false);
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const [showFloatingDock, setShowFloatingDock] = useState(false);
+  useModalScrollLock(mirrorOpen, mirrorModalRef);
 
   useEffect(() => {
     if (embedded) return;
@@ -967,6 +978,7 @@ export function RackPage({ onQuickView, embedded = false }: RackPageProps) {
   const pairTopImgRef = useRef<HTMLImageElement>(null);
   const pairBottomImgRef = useRef<HTMLImageElement>(null);
   const pairShoeImgRef = useRef<HTMLImageElement>(null);
+  useModalScrollLock(Boolean(selectedState), detailModalRef);
 
   const activeSelectedGarment = useMemo(
     () => (selectedState ? resolveGarmentVariant(selectedState.garment, variantIdx) : null),
@@ -1169,7 +1181,7 @@ export function RackPage({ onQuickView, embedded = false }: RackPageProps) {
               <div
                 role="tablist"
                 aria-label={t('Chọn đối tượng Nam Nữ Unisex', 'Select Men Women Unisex')}
-                className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#111111]/12 bg-white px-2 py-1 shadow-2xs"
+                className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-[#111111]/12 bg-white px-2.5 py-2 shadow-2xs sm:rounded-full sm:px-2 sm:py-1"
               >
                 {[
                   { id: 'all' as const, label: t('Tất cả', 'All') },
@@ -1205,7 +1217,7 @@ export function RackPage({ onQuickView, embedded = false }: RackPageProps) {
               <div
                 role="tablist"
                 aria-label={t('Chọn khu vực chính', 'Select primary department')}
-                className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-[#111111]/12 bg-[#F4F4F5] p-1"
+                className="inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-[#111111]/12 bg-[#F4F4F5] p-1.5 sm:rounded-full sm:p-1"
               >
                 {!embedded && (
                   <button
@@ -1624,20 +1636,26 @@ export function RackPage({ onQuickView, embedded = false }: RackPageProps) {
           <AnimatePresence>
             {mirrorOpen && pickedTop && pickedBottom && pickedShoe && (
               <motion.div
+                ref={mirrorModalRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Phòng thử đồ phối bộ"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22 }}
                 onClick={() => setMirrorOpen(false)}
-                className="fixed inset-0 z-[88] flex items-center justify-center bg-[#111111]/45 px-3 py-4 backdrop-blur-sm sm:px-4"
+                className="fixed inset-0 z-[95] flex items-center justify-center overscroll-contain bg-[#111111]/45 px-3 py-4 backdrop-blur-sm sm:px-4"
               >
                 <motion.div
+                  data-lenis-prevent
+                  data-modal-scroll
                   initial={{ scale: 0.94, opacity: 0, y: 12 }}
                   animate={{ scale: 1, opacity: 1, y: 0 }}
                   exit={{ scale: 0.96, opacity: 0, y: 10 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 26 }}
                   onClick={(e) => e.stopPropagation()}
-                  className="relative grid max-h-[92vh] w-full max-w-4xl grid-cols-1 gap-6 overflow-y-auto rounded-3xl border border-[#111111]/12 bg-white p-5 shadow-2xl md:grid-cols-12 md:gap-8 md:p-7"
+                  className="relative grid max-h-[92vh] w-full max-w-4xl grid-cols-1 gap-6 overflow-y-auto overscroll-contain rounded-3xl border border-[#111111]/12 bg-white p-5 shadow-2xl md:grid-cols-12 md:gap-8 md:p-7"
                 >
                   {/* Full-Length Boutique Fitting Mirror Column */}
                   <div className="studio-stage relative flex flex-col items-center justify-between rounded-3xl border border-[#111111]/10 px-4 py-5 md:col-span-6">
@@ -1908,17 +1926,23 @@ export function RackPage({ onQuickView, embedded = false }: RackPageProps) {
           <AnimatePresence>
             {selectedState && activeSelectedGarment && (
               <motion.div
+                ref={detailModalRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={activeSelectedGarment.name}
                 key={selectedState.garment.id}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22 }}
                 onClick={() => setSelectedState(null)}
-                className="fixed inset-0 z-[85] flex items-center justify-center bg-white/88 px-4 backdrop-blur-sm"
+                className="fixed inset-0 z-[95] flex items-center justify-center overscroll-contain bg-white/88 px-4 backdrop-blur-sm"
               >
                 <div
+                  data-lenis-prevent
+                  data-modal-scroll
                   onClick={(e) => e.stopPropagation()}
-                  className="relative mx-auto grid w-full max-w-4xl grid-cols-1 items-center gap-6 rounded-3xl border border-[#111111]/12 bg-white p-6 shadow-2xl md:grid-cols-12 md:gap-8 md:p-8"
+                  className="relative mx-auto grid max-h-[92vh] w-full max-w-4xl grid-cols-1 items-center gap-6 overflow-y-auto overscroll-contain rounded-3xl border border-[#111111]/12 bg-white p-6 shadow-2xl md:grid-cols-12 md:gap-8 md:p-8"
                 >
                   <motion.div
                     initial={{ scale: 0.85, opacity: 0 }}
@@ -2042,20 +2066,29 @@ export function RackPage({ onQuickView, embedded = false }: RackPageProps) {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={handleAddSelected}
-                      className="mt-5 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#111111] py-3 text-xs font-semibold text-white transition-colors hover:bg-[#9E1B24]"
-                    >
-                      {justAdded ? (
-                        <>
-                          <Check size={14} />
-                          <span>Đã thêm vào giỏ hàng</span>
-                        </>
-                      ) : (
-                        <span>Thêm vào giỏ hàng — {formatVND(activeSelectedGarment.price)}</span>
-                      )}
-                    </button>
+                    <div className="mt-5 flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleAddSelected}
+                        className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-[#111111] py-3 text-xs font-semibold text-white transition-colors hover:bg-[#9E1B24]"
+                      >
+                        {justAdded ? (
+                          <>
+                            <Check size={14} />
+                            <span>Đã thêm vào giỏ hàng</span>
+                          </>
+                        ) : (
+                          <span>Thêm vào giỏ hàng — {formatVND(activeSelectedGarment.price)}</span>
+                        )}
+                      </button>
+                      <WishlistHeartButton
+                        itemId={getBaseGarmentId(activeSelectedGarment.id)}
+                        itemName={activeSelectedGarment.name}
+                        preferredSize={selectedSize}
+                        originRef={modalImgRef}
+                        size="lg"
+                      />
+                    </div>
 
                     <div className="mt-4 flex items-center justify-between text-xs text-[#6B7280]">
                       <button

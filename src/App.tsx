@@ -12,6 +12,7 @@ import { useLenis } from './hooks/useLenis';
 import { Garment } from './types/atelier';
 import { Preloader } from './components/motion/Preloader';
 import { FlyToCartOverlay } from './components/motion/FlyToCartOverlay';
+import { FlyToWishlistOverlay } from './components/motion/FlyToWishlistOverlay';
 import { Navbar } from './components/sections/Navbar';
 import { Footer } from './components/sections/Footer';
 import { QuickViewModal } from './components/ui/QuickViewModal';
@@ -210,6 +211,7 @@ function AtelierShell() {
       <WishlistDrawer />
       <AuthModal />
       <FlyToCartOverlay />
+      <FlyToWishlistOverlay />
 
       <FloatingContactCta
         hidden={!preloaderDone || cartOpen || wishlistOpen || isAuthModalOpen || Boolean(quickView)}

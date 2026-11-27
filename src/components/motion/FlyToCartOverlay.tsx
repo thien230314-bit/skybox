@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
+import { ShoppingBag } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 
 /**
@@ -65,6 +66,9 @@ export function FlyToCartOverlay() {
                   item.isCutout ? 'object-contain p-1' : 'object-cover object-top'
                 }`}
               />
+              <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#111111] text-white shadow-md ring-2 ring-white">
+                <ShoppingBag size={12} strokeWidth={2} />
+              </span>
             </motion.div>
           );
         })}

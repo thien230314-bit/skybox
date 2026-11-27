@@ -6,13 +6,17 @@ import { useWishlist } from '../../context/WishlistContext';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useModalScrollLock } from '../../hooks/useLenis';
-import { GARMENTS, formatVND } from '../../data/atelierData';
+import { GARMENTS, SNEAKERS, formatVND } from '../../data/atelierData';
+import { sneakerToGarment } from '../../data/bodyFitData';
+import { Garment } from '../../types/atelier';
 
 export function WishlistDrawer() {
-  const { wishlistIds, isOpen, closeWishlist, toggleWishlist } = useWishlist();
+  const { wishlistIds, getWishedSize, updateWishlistSize, isOpen, closeWishlist, toggleWishlist } =
+    useWishlist();
   const { addToCart, openCart } = useCart();
   const { t } = useLanguage();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef<Record<string, HTMLLIElement | null>>({});
   useModalScrollLock(isOpen, dialogRef);
 
   useEffect(() => {
@@ -24,14 +28,28 @@ export function WishlistDrawer() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, closeWishlist]);
 
-  const items = GARMENTS.filter((g) => wishlistIds.includes(g.id));
+  const sneakerIdSet = new Set(SNEAKERS.map((s) => s.id));
+  const itemLookup = new Map<string, Garment>();
+  GARMENTS.forEach((g) => itemLookup.set(g.id, g));
+  SNEAKERS.forEach((s) => itemLookup.set(s.id, sneakerToGarment(s)));
+
+  // Keep most recently added wishlist entries at the top so newly saved items/sneakers appear immediately
+  const items = [...wishlistIds]
+    .reverse()
+    .map((id) => itemLookup.get(id))
+    .filter((g): g is Garment => Boolean(g));
 
   const handleMoveAllToCart = () => {
-    items.forEach((g) => {
-      addToCart(g, g.sizes.includes('L') ? 'L' : g.sizes[0], false);
+    items.forEach((g, idx) => {
+      const savedSize = getWishedSize(g.id) ?? (g.sizes.includes('L') ? 'L' : g.sizes[0]);
+      addToCart(g, savedSize, false, rowRefs.current[g.id] ?? null, idx * 120);
     });
-    closeWishlist();
-    openCart();
+    window.setTimeout(() => {
+      closeWishlist();
+    }, 180);
+    window.setTimeout(() => {
+      openCart();
+    }, Math.min(1450, 960 + items.length * 100));
   };
 
   return (
@@ -97,60 +115,94 @@ export function WishlistDrawer() {
                 </div>
               ) : (
                 <ul className="divide-y divide-[#111111]/10">
-                  {items.map((g) => (
-                    <li
-                      key={g.id}
-                      data-fly-scope
-                      className="flex items-center gap-4 py-4 first:pt-0"
-                    >
-                      <Link
-                        to={`/san-pham/${g.id}`}
-                        onClick={closeWishlist}
-                        className="flex h-20 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#111111]/10 bg-[#F5F5F4] p-1.5"
+                  {items.map((g) => {
+                    const isSneaker = sneakerIdSet.has(g.id);
+                    const itemHref = isSneaker ? '/giay' : `/san-pham/${g.id}`;
+                    const savedSize =
+                      getWishedSize(g.id) ?? (g.sizes.includes('L') ? 'L' : g.sizes[0]);
+                    const sizeOptions = Array.from(new Set([...g.sizes, savedSize]));
+                    return (
+                      <li
+                        key={g.id}
+                        ref={(el) => {
+                          rowRefs.current[g.id] = el;
+                        }}
+                        data-fly-scope
+                        className="flex items-start gap-3.5 py-4 first:pt-0"
                       >
-                        <img
-                          src={g.cutout.cutoutUrl}
-                          alt={g.name}
-                          className="max-h-full w-auto object-contain"
-                        />
-                      </Link>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <Link
-                            to={`/san-pham/${g.id}`}
-                            onClick={closeWishlist}
-                            className="truncate text-sm font-medium text-[#111111] hover:text-[#9E1B24]"
-                          >
-                            {g.name}
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => toggleWishlist(g.id)}
-                            aria-label={t('Xóa khỏi yêu thích', 'Remove from wishlist')}
-                            className="text-[#6B6B6A] hover:text-[#9E1B24]"
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                        <Link
+                          to={itemHref}
+                          onClick={closeWishlist}
+                          className="flex h-20 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#111111]/10 bg-[#F5F5F4] p-1.5"
+                        >
+                          <img
+                            src={g.cutout.cutoutUrl || g.angles[0]?.src}
+                            alt={g.name}
+                            className="max-h-full w-auto object-contain"
+                          />
+                        </Link>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <Link
+                              to={itemHref}
+                              onClick={closeWishlist}
+                              className="truncate text-sm font-medium text-[#111111] hover:text-[#9E1B24]"
+                            >
+                              {g.name}
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => toggleWishlist(g.id)}
+                              aria-label={t('Xóa khỏi yêu thích', 'Remove from wishlist')}
+                              className="shrink-0 text-[#6B6B6A] hover:text-[#9E1B24]"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                          <p className="mt-0.5 text-xs text-[#6B6B6A]">
+                            {g.colorway} · Size <span className="font-semibold text-[#111111]">{savedSize}</span>
+                          </p>
+                          <div className="mt-1.5 flex flex-wrap gap-1">
+                            {sizeOptions.map((sz) => {
+                              const active = sz === savedSize;
+                              return (
+                                <button
+                                  key={sz}
+                                  type="button"
+                                  onClick={() => updateWishlistSize(g.id, sz)}
+                                  className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors ${
+                                    active
+                                      ? 'border-[#111111] bg-[#111111] text-white'
+                                      : 'border-[#111111]/15 bg-white text-[#6B6B6A] hover:border-[#111111]/40 hover:text-[#111111]'
+                                  }`}
+                                >
+                                  {sz}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <div className="mt-2.5 flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold tabular-nums">
+                              {formatVND(g.price)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                const originEl =
+                                  (e.currentTarget.closest('[data-fly-scope]') as HTMLElement | null) ??
+                                  e.currentTarget;
+                                addToCart(g, savedSize, false, originEl);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-full border border-[#111111] bg-[#111111] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.1em] text-[#FFFFFF] transition-colors hover:border-[#9E1B24] hover:bg-[#9E1B24] active:scale-95"
+                            >
+                              <ShoppingBag size={11} />
+                              <span>{t('Thêm vào giỏ', 'Add to Bag')}</span>
+                            </button>
+                          </div>
                         </div>
-                        <p className="mt-0.5 text-xs text-[#6B6B6A]">{g.colorway}</p>
-                        <div className="mt-2 flex items-center justify-between">
-                          <span className="text-xs font-semibold tabular-nums">
-                            {formatVND(g.price)}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              addToCart(g, g.sizes.includes('L') ? 'L' : g.sizes[0], false);
-                            }}
-                            className="inline-flex items-center gap-1 rounded-full border border-[#111111] bg-[#111111] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.1em] text-[#FFFFFF] transition-colors hover:border-[#9E1B24] hover:bg-[#9E1B24]"
-                          >
-                            <ShoppingBag size={11} />
-                            <span>{t('Thêm vào giỏ', 'Add to Bag')}</span>
-                          </button>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>

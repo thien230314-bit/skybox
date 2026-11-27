@@ -9,6 +9,7 @@ import { useCart } from '../../context/CartContext';
 import { useCursor } from '../../context/CursorContext';
 import { useModalScrollLock } from '../../hooks/useLenis';
 import { getBaseGarmentId, resolveGarmentVariant } from '../../utils/variantHelper';
+import { WishlistHeartButton } from './WishlistHeartButton';
 
 interface QuickViewModalProps {
   garment: Garment | null;
@@ -22,6 +23,7 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
 
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const stageImgRef = useRef<HTMLImageElement>(null);
   useModalScrollLock(Boolean(garment), dialogRef);
 
   const [selectedAngleIdx, setSelectedAngleIdx] = useState(0);
@@ -127,6 +129,7 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
             <div data-fly-scope className="flex min-h-0 flex-col border-b border-[#111111]/10 bg-[#FFFFFF] p-3 md:col-span-6 md:border-b-0 md:border-r md:p-4">
               <div className="studio-stage relative aspect-[3/4] min-h-0 w-full flex-1 overflow-hidden rounded-2xl border border-[#111111]/8 md:aspect-auto">
                 <img
+                  ref={stageImgRef}
                   key={`${activeGarment.id}-${selectedAngleIdx}-${currentAngle.src}`}
                   src={currentAngle.src}
                   alt={`${activeGarment.name} — ${currentAngle.label}`}
@@ -227,7 +230,11 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
             </div>
 
             {/* Right: Product Details */}
-            <div className="flex min-h-0 flex-col justify-between p-6 md:col-span-6 md:overflow-y-auto md:p-8">
+            <div
+              data-lenis-prevent
+              data-modal-scroll
+              className="flex min-h-0 flex-col justify-between overscroll-contain p-6 md:col-span-6 md:overflow-y-auto md:p-8"
+            >
               <div>
                 <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#9E1B24]">
                   <span>{activeGarment.code}</span>
@@ -338,19 +345,28 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
               </div>
 
               <div className="mt-5 space-y-3 border-t border-[#111111]/12 pt-4">
-                <MagneticButton variant="dark" onClick={handleAdd} className="w-full py-3.5">
-                  {addedFeedback ? (
-                    <>
-                      <Check size={14} strokeWidth={1.75} />
-                      <span>Đã thêm vào giỏ hàng</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingBag size={14} strokeWidth={1.5} />
-                      <span>Thêm vào giỏ — {formatVND(activeGarment.price)}</span>
-                    </>
-                  )}
-                </MagneticButton>
+                <div className="flex items-center gap-2.5">
+                  <MagneticButton variant="dark" onClick={handleAdd} className="flex-1 py-3.5">
+                    {addedFeedback ? (
+                      <>
+                        <Check size={14} strokeWidth={1.75} />
+                        <span>Đã thêm vào giỏ hàng</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag size={14} strokeWidth={1.5} />
+                        <span>Thêm vào giỏ — {formatVND(activeGarment.price)}</span>
+                      </>
+                    )}
+                  </MagneticButton>
+                  <WishlistHeartButton
+                    itemId={getBaseGarmentId(activeGarment.id)}
+                    itemName={activeGarment.name}
+                    preferredSize={selectedSize}
+                    originRef={stageImgRef}
+                    size="lg"
+                  />
+                </div>
 
                 <Link
                   to={`/san-pham/${getBaseGarmentId(activeGarment.id)}`}

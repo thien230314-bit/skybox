@@ -16,6 +16,8 @@ import { useCart } from '../context/CartContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
+import { useModalScrollLock } from '../hooks/useLenis';
+import { WishlistHeartButton } from '../components/ui/WishlistHeartButton';
 import {
   DEFAULT_BODY_PROFILE,
   FOOT_WIDTH_CM_MAP,
@@ -257,6 +259,7 @@ export function ShoeArcPage({ embedded = false }: ShoeArcPageProps) {
   const pinTrackRef = useRef<HTMLDivElement>(null);
   const centerShoeRef = useRef<HTMLImageElement>(null);
   const detailShoeRef = useRef<HTMLImageElement>(null);
+  const detailDialogRef = useRef<HTMLDivElement>(null);
   const gridShoeRefs = useRef<Record<string, HTMLImageElement | null>>({});
 
   const savedProfile = useMemo(() => loadSavedBodyProfile(), []);
@@ -268,6 +271,7 @@ export function ShoeArcPage({ embedded = false }: ShoeArcPageProps) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [selectedSize, setSelectedSize] = useState('41');
   const [detailOpen, setDetailOpen] = useState(false);
+  useModalScrollLock(detailOpen, detailDialogRef);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [justAdded, setJustAdded] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<'shipping' | 'return' | null>(null);
@@ -452,6 +456,14 @@ export function ShoeArcPage({ embedded = false }: ShoeArcPageProps) {
                   : t(`+ Thêm Size ${selectedSize}`, `+ Add Size ${selectedSize}`)}
               </button>
 
+              <WishlistHeartButton
+                itemId={currentSneaker.id}
+                itemName={currentSneaker.name}
+                preferredSize={selectedSize}
+                originRef={centerShoeRef}
+                size="sm"
+              />
+
               {savedProfile && shoeRec ? (
                 <button
                   type="button"
@@ -589,26 +601,8 @@ export function ShoeArcPage({ embedded = false }: ShoeArcPageProps) {
           </button>
         </div>
 
-        {/* Bottom-Right Minimal 3x3 Number Matrix (38..46): click once to switch active size cleanly */}
-        <div className="grid grid-cols-3 gap-x-5 gap-y-2 text-right">
-          {gridSizes.map((size) => {
-            const active = selectedSize === size;
-            return (
-              <button
-                key={size}
-                type="button"
-                onClick={() => setSelectedSize(size)}
-                className={`text-[11px] tabular-nums transition-colors ${
-                  active
-                    ? 'font-bold text-[#111111] underline underline-offset-4'
-                    : 'font-medium text-[#6B6B6A]/80 hover:text-[#111111]'
-                }`}
-              >
-                {size}
-              </button>
-            );
-          })}
-        </div>
+        {/* Right symmetry spacer (bottom-right kept clean away from floating consultation CTA) */}
+        <div className="hidden w-36 sm:block" aria-hidden="true" />
       </div>
     </div>
   );
@@ -637,15 +631,21 @@ export function ShoeArcPage({ embedded = false }: ShoeArcPageProps) {
       <AnimatePresence>
         {detailOpen && (
           <motion.div
+            ref={detailDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={currentSneaker.name}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setDetailOpen(false)}
-            className="fixed inset-0 z-[85] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm sm:p-6"
+            className="fixed inset-0 z-[95] flex items-center justify-center overscroll-contain bg-black/45 p-4 backdrop-blur-sm sm:p-6"
           >
             <div
+              data-lenis-prevent
+              data-modal-scroll
               onClick={(e) => e.stopPropagation()}
-              className="mx-auto grid max-h-[92vh] w-full max-w-5xl grid-cols-1 items-center gap-8 overflow-y-auto rounded-3xl bg-[#FFFFFF] p-6 shadow-2xl md:grid-cols-12 md:gap-10 md:p-10"
+              className="mx-auto grid max-h-[92vh] w-full max-w-5xl grid-cols-1 items-center gap-8 overflow-y-auto overscroll-contain rounded-3xl bg-[#FFFFFF] p-6 shadow-2xl md:grid-cols-12 md:gap-10 md:p-10"
             >
               {/* Left: Large Sneaker Cutout + 4 Angle Thumbnails below (Exact 00:07) */}
               <div className="md:col-span-7">
@@ -771,20 +771,29 @@ export function ShoeArcPage({ embedded = false }: ShoeArcPageProps) {
                 </div>
 
                 {/* Primary Pill CTA ("Thêm vào giỏ" / "Select a size" at 00:07) */}
-                <button
-                  type="button"
-                  onClick={() => handleAddSneaker(detailShoeRef.current)}
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#111111] py-3.5 text-xs font-semibold text-[#FFFFFF] transition-colors hover:bg-[#9E1B24]"
-                >
-                  {justAdded ? (
-                    <>
-                      <Check size={14} />
-                      <span>{t(`Đã thêm vào giỏ — Size ${selectedSize}`, `Added to Cart — Size ${selectedSize}`)}</span>
-                    </>
-                  ) : (
-                    <span>{t(`Thêm vào giỏ — Size ${selectedSize}`, `Add to Cart — Size ${selectedSize}`)}</span>
-                  )}
-                </button>
+                <div className="mt-5 flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleAddSneaker(detailShoeRef.current)}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#111111] py-3.5 text-xs font-semibold text-[#FFFFFF] transition-colors hover:bg-[#9E1B24]"
+                  >
+                    {justAdded ? (
+                      <>
+                        <Check size={14} />
+                        <span>{t(`Đã thêm vào giỏ — Size ${selectedSize}`, `Added to Cart — Size ${selectedSize}`)}</span>
+                      </>
+                    ) : (
+                      <span>{t(`Thêm vào giỏ — Size ${selectedSize}`, `Add to Cart — Size ${selectedSize}`)}</span>
+                    )}
+                  </button>
+                  <WishlistHeartButton
+                    itemId={currentSneaker.id}
+                    itemName={currentSneaker.name}
+                    preferredSize={selectedSize}
+                    originRef={detailShoeRef}
+                    size="lg"
+                  />
+                </div>
 
                 <button
                   type="button"
@@ -1163,17 +1172,25 @@ export function ShoeArcPage({ embedded = false }: ShoeArcPageProps) {
                       >
                         {idx === activeIdx ? 'Đang xem chi tiết' : 'Xem thông số'}
                       </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveIdx(idx);
-                          handleAddSneaker(gridShoeRefs.current[s.id], s);
-                        }}
-                        className="rounded-full border border-[#111111]/20 bg-white px-3.5 py-1.5 text-[10.5px] font-semibold text-[#111111] transition-all hover:border-[#111111] hover:bg-[#111111] hover:text-[#FFFFFF] active:scale-95"
-                      >
-                        + Thêm size {selectedSize}
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <WishlistHeartButton
+                          itemId={s.id}
+                          itemName={s.name}
+                          preferredSize={selectedSize}
+                          size="sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveIdx(idx);
+                            handleAddSneaker(gridShoeRefs.current[s.id], s);
+                          }}
+                          className="rounded-full border border-[#111111]/20 bg-white px-3.5 py-1.5 text-[10.5px] font-semibold text-[#111111] transition-all hover:border-[#111111] hover:bg-[#111111] hover:text-[#FFFFFF] active:scale-95"
+                        >
+                          + Thêm size {selectedSize}
+                        </button>
+                      </div>
                     </div>
                   </motion.div>
                 ))}

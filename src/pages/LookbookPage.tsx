@@ -12,6 +12,8 @@ import {
 import { Garment } from '../types/atelier';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
+import { WishlistHeartButton } from '../components/ui/WishlistHeartButton';
+import { getBaseGarmentId } from '../utils/variantHelper';
 
 interface LookbookPageProps {
   onSelectGarment: (garment: Garment, enableLoupe?: boolean) => void;
@@ -412,14 +414,23 @@ export function LookbookPage({ embedded = false }: LookbookPageProps) {
                           </button>
                         ))}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleAddTop()}
-                        aria-label={`Thêm ${topGarment.name}`}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#111111]/15 bg-white text-[#111111] transition-all hover:bg-[#111111] hover:text-[#FFFFFF] active:scale-90"
-                      >
-                        <Plus size={14} />
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <WishlistHeartButton
+                          itemId={getBaseGarmentId(topGarment.id)}
+                          itemName={topGarment.name}
+                          preferredSize={topSize}
+                          originRef={topImgRef}
+                          size="sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleAddTop()}
+                          aria-label={`Thêm ${topGarment.name}`}
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#111111]/15 bg-white text-[#111111] transition-all hover:bg-[#111111] hover:text-[#FFFFFF] active:scale-90"
+                        >
+                          <Plus size={14} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -470,14 +481,23 @@ export function LookbookPage({ embedded = false }: LookbookPageProps) {
                           </button>
                         ))}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleAddShoe()}
-                        aria-label={`Thêm ${sneaker.name}`}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#111111]/15 bg-white text-[#111111] transition-all hover:bg-[#111111] hover:text-[#FFFFFF] active:scale-90"
-                      >
-                        <Plus size={14} />
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <WishlistHeartButton
+                          itemId={sneaker.id}
+                          itemName={sneaker.name}
+                          preferredSize={shoeSize}
+                          originRef={shoeImgRef}
+                          size="sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleAddShoe()}
+                          aria-label={`Thêm ${sneaker.name}`}
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#111111]/15 bg-white text-[#111111] transition-all hover:bg-[#111111] hover:text-[#FFFFFF] active:scale-90"
+                        >
+                          <Plus size={14} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -535,14 +555,23 @@ export function LookbookPage({ embedded = false }: LookbookPageProps) {
                           </button>
                         ))}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleAddPants()}
-                        aria-label={`Thêm ${activeLook.items.pantsName}`}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#111111]/15 bg-white text-[#111111] transition-all hover:bg-[#111111] hover:text-[#FFFFFF] active:scale-90"
-                      >
-                        <Plus size={14} />
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <WishlistHeartButton
+                          itemId={getBaseGarmentId(activeLook.items.pantsId)}
+                          itemName={activeLook.items.pantsName}
+                          preferredSize={pantsSize}
+                          originRef={pantsImgRef}
+                          size="sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleAddPants()}
+                          aria-label={`Thêm ${activeLook.items.pantsName}`}
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#111111]/15 bg-white text-[#111111] transition-all hover:bg-[#111111] hover:text-[#FFFFFF] active:scale-90"
+                        >
+                          <Plus size={14} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>

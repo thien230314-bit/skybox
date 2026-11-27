@@ -558,7 +558,7 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
 
               <button
                 type="button"
-                onClick={() => toggleWishlist(garment.id)}
+                onClick={(e) => toggleWishlist(garment.id, e.currentTarget, selectedSize)}
                 aria-label={wished ? 'Bỏ khỏi yêu thích' : 'Lưu vào yêu thích'}
                 title={wished ? 'Đã lưu yêu thích' : 'Lưu yêu thích'}
                 className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-all active:scale-95 ${

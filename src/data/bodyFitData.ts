@@ -364,6 +364,10 @@ export function sneakerToGarment(sneaker: SneakerItem): Garment {
     fitNote: sneaker.description,
     description: sneaker.description,
     angles: [{ label: 'Chính diện', src: sneaker.cutoutUrl }],
+    cutout: {
+      ...GARMENTS[0].cutout,
+      cutoutUrl: sneaker.cutoutUrl,
+    },
   };
 }
 

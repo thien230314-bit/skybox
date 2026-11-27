@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -11,6 +11,8 @@ import {
   Moon,
   User,
   LogOut,
+  ChevronDown,
+  ArrowRight,
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -18,11 +20,14 @@ import { useTheme } from '../../context/ThemeContext';
 import { useAuth, getUserInitials } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { SearchModal } from '../ui/SearchModal';
+import { GARMENTS, SNEAKERS, formatVND } from '../../data/atelierData';
+
+type MegaMenuKey = 'nam' | 'nu' | 'giay' | null;
 
 export function Navbar() {
   const { pathname, search } = useLocation();
   const { totalCount, openCart, cartPulse } = useCart();
-  const { wishlistIds, openWishlist } = useWishlist();
+  const { wishlistIds, openWishlist, wishlistPulse } = useWishlist();
   const { isDark, toggleTheme } = useTheme();
   const { user, openAuthModal, logout } = useAuth();
   const { lang, toggleLang, t } = useLanguage();
@@ -32,10 +37,39 @@ export function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [themeBurstKey, setThemeBurstKey] = useState(0);
+  const [activeMegaMenu, setActiveMegaMenu] = useState<MegaMenuKey>(null);
+  const closeMegaTimerRef = useRef<number | null>(null);
+
+  const openMegaMenu = (key: Exclude<MegaMenuKey, null>) => {
+    if (closeMegaTimerRef.current !== null) {
+      window.clearTimeout(closeMegaTimerRef.current);
+      closeMegaTimerRef.current = null;
+    }
+    setActiveMegaMenu(key);
+  };
+
+  const scheduleCloseMegaMenu = () => {
+    if (closeMegaTimerRef.current !== null) {
+      window.clearTimeout(closeMegaTimerRef.current);
+    }
+    closeMegaTimerRef.current = window.setTimeout(() => {
+      setActiveMegaMenu(null);
+      closeMegaTimerRef.current = null;
+    }, 140);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (closeMegaTimerRef.current !== null) {
+        window.clearTimeout(closeMegaTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     setMobileMenuOpen(false);
     setAccountMenuOpen(false);
+    setActiveMegaMenu(null);
   }, [pathname, search]);
 
   useEffect(() => {
@@ -53,6 +87,7 @@ export function Navbar() {
       }
       if (e.key === 'Escape') {
         setAccountMenuOpen(false);
+        setActiveMegaMenu(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -66,6 +101,61 @@ export function Navbar() {
     { id: 'giay', label: t('Giày', 'Shoes'), to: '/giay' },
     { id: 'phoi-do', label: t('Phối đồ', 'Lookbook'), to: '/lookbook' },
     { id: 'do-size', label: t('Lựa size', 'Size Guide'), to: '/chon-theo-dang' },
+  ];
+
+  const menFeatured = useMemo(() => {
+    const targetGroups = ['so-mi', 'hoodie', 'ao-khoac', 'quan-dai'] as const;
+    const picked = targetGroups
+      .map((grp) => GARMENTS.find((g) => g.rackGroup === grp))
+      .filter((g): g is (typeof GARMENTS)[number] => Boolean(g));
+    if (picked.length === 4) return picked;
+    const fallback = GARMENTS.filter((g) => g.gender === 'nam' || g.gender === 'unisex');
+    for (const item of fallback) {
+      if (picked.length >= 4) break;
+      if (!picked.some((p) => p.id === item.id)) picked.push(item);
+    }
+    return picked.slice(0, 4);
+  }, []);
+
+  const womenFeatured = useMemo(() => {
+    const targetGroups = ['nu-so-mi', 'nu-len-khoac', 'nu-dam', 'nu-quan-dai'] as const;
+    const picked = targetGroups
+      .map((grp) => GARMENTS.find((g) => g.rackGroup === grp))
+      .filter((g): g is (typeof GARMENTS)[number] => Boolean(g));
+    if (picked.length === 4) return picked;
+    const fallback = GARMENTS.filter((g) => g.gender === 'nu');
+    for (const item of fallback) {
+      if (picked.length >= 4) break;
+      if (!picked.some((p) => p.id === item.id)) picked.push(item);
+    }
+    return picked.slice(0, 4);
+  }, []);
+
+  const menTabs = [
+    { label: t('Sơ mi Nam', 'Men Shirts'), to: '/gia-treo?gioi-tinh=nam&ke=so-mi' },
+    { label: t('Áo Thun & Phông', 'Tees'), to: '/gia-treo?gioi-tinh=nam&ke=thun-ni' },
+    { label: t('Áo Nỉ Sweatshirt', 'Sweatshirts'), to: '/gia-treo?gioi-tinh=nam&ke=ni-cardigan' },
+    { label: t('Áo Hoodie 480G', '480G Hoodies'), to: '/gia-treo?gioi-tinh=nam&ke=hoodie' },
+    { label: t('Áo Khoác Nam', 'Men Jackets'), to: '/gia-treo?gioi-tinh=nam&ke=ao-khoac' },
+    { label: t('Quần Tây & Kaki', 'Trousers & Chinos'), to: '/gia-treo?gioi-tinh=nam&ke=quan-dai' },
+    { label: t('Quần Jeans & Cargo', 'Jeans & Cargo'), to: '/gia-treo?gioi-tinh=nam&ke=jeans-cargo' },
+    { label: t('Quần Short Ngắn', 'Shorts'), to: '/gia-treo?gioi-tinh=nam&ke=quan-short' },
+  ];
+
+  const womenTabs = [
+    { label: t('Sơ mi & Áo Kiểu', 'Blouses & Shirts'), to: '/gia-treo?gioi-tinh=nu&ke=nu-so-mi' },
+    { label: t('Cardigan Len Nữ', 'Knit Cardigans'), to: '/gia-treo?gioi-tinh=nu&ke=nu-len-khoac' },
+    { label: t('Đầm & Váy Liền', 'Dresses'), to: '/gia-treo?gioi-tinh=nu&ke=nu-dam' },
+    { label: t('Chân Váy Midi', 'Midi Skirts'), to: '/gia-treo?gioi-tinh=nu&ke=nu-chan-vay' },
+    { label: t('Quần Dài Palazzo', 'Palazzo Pants'), to: '/gia-treo?gioi-tinh=nu&ke=nu-quan-dai' },
+    { label: t('Áo Thun Unisex', 'Unisex Tees'), to: '/gia-treo?gioi-tinh=nu&ke=thun-ni' },
+    { label: t('Áo Hoodie 480G', '480G Hoodies'), to: '/gia-treo?gioi-tinh=nu&ke=hoodie' },
+  ];
+
+  const shoeQuickLinks = [
+    { label: t('Vòng cung 3D Sneaker', '3D Sneaker Arc'), to: '/giay' },
+    { label: t('Đo chiều dài & bề ngang chân', 'Foot Measurement Guide'), to: '/chon-theo-dang?vung=foot' },
+    { label: t('Phối đồ cùng Sneaker', 'Style with Sneakers'), to: '/lookbook' },
   ];
 
   const params = new URLSearchParams(search);
@@ -131,10 +221,23 @@ export function Navbar() {
             <div className="hidden items-center gap-0.5 rounded-full bg-[#F4F4F5]/90 p-0.5 dark:bg-[#1D1D24] md:flex lg:gap-1 lg:p-1 xl:gap-1.5 xl:p-1.5">
               {RETAIL_NAV_ITEMS.map((item) => {
                 const active = isNavItemActive(item.id);
+                const hasMega = item.id === 'nam' || item.id === 'nu' || item.id === 'giay';
+                const megaOpen = activeMegaMenu === item.id;
                 return (
                   <Link
                     key={item.id}
                     to={item.to}
+                    onMouseEnter={() => {
+                      if (hasMega) {
+                        openMegaMenu(item.id as Exclude<MegaMenuKey, null>);
+                      } else {
+                        setActiveMegaMenu(null);
+                      }
+                    }}
+                    onMouseLeave={() => {
+                      if (hasMega) scheduleCloseMegaMenu();
+                    }}
+                    onClick={() => setActiveMegaMenu(null)}
                     className="relative inline-flex items-center whitespace-nowrap rounded-full px-2 py-1.5 text-[11px] font-medium transition-colors lg:px-3 lg:py-1.5 lg:text-[12.5px] xl:px-4 xl:py-2 xl:text-[13.5px]"
                   >
                     {active && (
@@ -145,13 +248,20 @@ export function Navbar() {
                       />
                     )}
                     <span
-                      className={`relative z-10 transition-colors ${
+                      className={`relative z-10 inline-flex items-center gap-1 transition-colors ${
                         active
                           ? 'font-semibold text-white dark:!text-[#111111]'
                           : 'text-[#52525B] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-white'
                       }`}
                     >
-                      {item.label}
+                      <span>{item.label}</span>
+                      {hasMega && (
+                        <ChevronDown
+                          size={12}
+                          strokeWidth={2}
+                          className={`transition-transform duration-200 ${megaOpen ? 'rotate-180' : ''}`}
+                        />
+                      )}
                     </span>
                   </Link>
                 );
@@ -253,9 +363,14 @@ export function Navbar() {
               </button>
 
               {/* Wishlist Heart Button (requires auth when clicked) */}
-              <button
+              <motion.button
+                key={`wish-btn-${wishlistPulse}`}
+                data-wishlist-target="true"
                 type="button"
                 onClick={openWishlist}
+                initial={wishlistPulse > 0 ? { scale: 1.32 } : false}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 460, damping: 14 }}
                 aria-label={t(`Yêu thích (${wishlistIds.length})`, `Wishlist (${wishlistIds.length})`)}
                 className="relative inline-flex h-8 min-w-[28px] items-center justify-center gap-0.5 rounded-full px-0.5 text-[11px] font-medium text-[#111111] transition-all hover:bg-[#F4F4F5] active:scale-95 dark:text-[#F4F4F5] dark:hover:bg-[#1D1D24] sm:px-1.5 sm:text-xs lg:h-9 lg:min-w-[36px] xl:h-10 xl:min-w-[40px]"
               >
@@ -269,7 +384,7 @@ export function Navbar() {
                     {wishlistIds.length}
                   </span>
                 )}
-              </button>
+              </motion.button>
 
               {/* Cart Button: ONLY ShoppingBag Icon + (count) */}
               <motion.button
@@ -367,6 +482,172 @@ export function Navbar() {
               </div>
             </div>
           </nav>
+
+          {/* Desktop Hover Mega-Dropdown for Đồ Nam / Đồ Nữ / Giày */}
+          <AnimatePresence>
+            {activeMegaMenu && (
+              <motion.div
+                key={`mega-${activeMegaMenu}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6 }}
+                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                onMouseEnter={() => {
+                  if (closeMegaTimerRef.current !== null) {
+                    window.clearTimeout(closeMegaTimerRef.current);
+                    closeMegaTimerRef.current = null;
+                  }
+                }}
+                onMouseLeave={scheduleCloseMegaMenu}
+                className="absolute inset-x-0 top-full z-40 hidden pt-2.5 md:block"
+              >
+                <div className="mx-auto max-w-[1040px] rounded-3xl border border-[#111111]/12 bg-white/98 p-5 text-[#111111] shadow-[0_24px_60px_rgba(17,17,17,0.14)] backdrop-blur-2xl dark:border-white/15 dark:bg-[#15151A]/98 dark:text-[#F4F4F5]">
+                  {(activeMegaMenu === 'nam' || activeMegaMenu === 'nu') && (
+                    <div className="grid grid-cols-12 gap-5">
+                      <div className="col-span-4 flex flex-col justify-between border-r border-[#111111]/10 pr-5 dark:border-white/10">
+                        <div>
+                          <p className="mb-2.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#9E1B24]">
+                            {activeMegaMenu === 'nam'
+                              ? t('Danh mục Đồ Nam', 'Men Categories')
+                              : t('Danh mục Đồ Nữ', 'Women Categories')}
+                          </p>
+                          <div className="grid grid-cols-1 gap-1">
+                            {(activeMegaMenu === 'nam' ? menTabs : womenTabs).map((tab) => (
+                              <Link
+                                key={tab.to}
+                                to={tab.to}
+                                onClick={() => setActiveMegaMenu(null)}
+                                className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-[#111111] transition-colors hover:bg-[#F4F4F5] hover:text-[#9E1B24] dark:text-[#F4F4F5] dark:hover:bg-[#1D1D24]"
+                              >
+                                <span>{tab.label}</span>
+                                <ArrowRight size={12} className="opacity-45" />
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+
+                        <Link
+                          to={
+                            activeMegaMenu === 'nam'
+                              ? '/gia-treo?gioi-tinh=nam'
+                              : '/gia-treo?gioi-tinh=nu'
+                          }
+                          onClick={() => setActiveMegaMenu(null)}
+                          className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#111111] underline underline-offset-4 transition-colors hover:text-[#9E1B24] dark:text-[#F4F4F5]"
+                        >
+                          <span>
+                            {activeMegaMenu === 'nam'
+                              ? t('Xem tất cả Đồ Nam', 'View all Men')
+                              : t('Xem tất cả Đồ Nữ', 'View all Women')}
+                          </span>
+                          <ArrowRight size={13} />
+                        </Link>
+                      </div>
+
+                      <div className="col-span-8">
+                        <p className="mb-2.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#6B7280] dark:text-[#A1A1AA]">
+                          {t('Thiết kế nổi bật', 'Featured Designs')}
+                        </p>
+                        <div className="grid grid-cols-4 gap-3">
+                          {(activeMegaMenu === 'nam' ? menFeatured : womenFeatured).map((g) => (
+                            <Link
+                              key={g.id}
+                              to={`/san-pham/${g.id}`}
+                              onClick={() => setActiveMegaMenu(null)}
+                              className="group flex flex-col rounded-2xl border border-[#111111]/8 bg-[#FAFAFA] p-2.5 transition-all hover:-translate-y-0.5 hover:border-[#111111]/25 hover:bg-white hover:shadow-md dark:border-white/10 dark:bg-[#1D1D24] dark:hover:border-white/25"
+                            >
+                              <div className="flex h-28 w-full items-center justify-center overflow-hidden rounded-xl bg-[#F5F5F4] dark:bg-[#15151A]">
+                                <img
+                                  src={g.cutout.cutoutUrl || g.angles[0]?.src}
+                                  alt={g.name}
+                                  className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+                                />
+                              </div>
+                              <p className="mt-2 truncate text-xs font-semibold text-[#111111] dark:text-[#F4F4F5]">
+                                {g.name}
+                              </p>
+                              <p className="truncate text-[10.5px] text-[#6B7280] dark:text-[#A1A1AA]">
+                                {g.colorway}
+                              </p>
+                              <p className="mt-1 text-xs font-bold tabular-nums text-[#111111] dark:text-white">
+                                {formatVND(g.price)}
+                              </p>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {activeMegaMenu === 'giay' && (
+                    <div className="grid grid-cols-12 gap-5">
+                      <div className="col-span-3 flex flex-col justify-between border-r border-[#111111]/10 pr-4 dark:border-white/10">
+                        <div>
+                          <p className="mb-2.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#9E1B24]">
+                            {t('Khám phá Giày', 'Explore Sneakers')}
+                          </p>
+                          <div className="space-y-1">
+                            {shoeQuickLinks.map((ql) => (
+                              <Link
+                                key={ql.to}
+                                to={ql.to}
+                                onClick={() => setActiveMegaMenu(null)}
+                                className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-[#111111] transition-colors hover:bg-[#F4F4F5] hover:text-[#9E1B24] dark:text-[#F4F4F5] dark:hover:bg-[#1D1D24]"
+                              >
+                                <span>{ql.label}</span>
+                                <ArrowRight size={12} className="shrink-0 opacity-45" />
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+
+                        <Link
+                          to="/giay"
+                          onClick={() => setActiveMegaMenu(null)}
+                          className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#111111] underline underline-offset-4 transition-colors hover:text-[#9E1B24] dark:text-[#F4F4F5]"
+                        >
+                          <span>{t('Mở vòng cung Sneaker', 'Open Sneaker Arc')}</span>
+                          <ArrowRight size={13} />
+                        </Link>
+                      </div>
+
+                      <div className="col-span-9">
+                        <p className="mb-2.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#6B7280] dark:text-[#A1A1AA]">
+                          {t(`Bộ sưu tập Sneaker (${SNEAKERS.length})`, `Sneaker Collection (${SNEAKERS.length})`)}
+                        </p>
+                        <div className="grid grid-cols-3 gap-2.5">
+                          {SNEAKERS.map((s) => (
+                            <Link
+                              key={s.id}
+                              to="/giay"
+                              onClick={() => setActiveMegaMenu(null)}
+                              className="group flex items-center gap-3 rounded-2xl border border-[#111111]/8 bg-[#FAFAFA] p-2.5 transition-all hover:border-[#111111]/25 hover:bg-white hover:shadow-md dark:border-white/10 dark:bg-[#1D1D24] dark:hover:border-white/25"
+                            >
+                              <div className="flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F5F5F4] dark:bg-[#15151A]">
+                                <img
+                                  src={s.cutoutUrl}
+                                  alt={s.name}
+                                  className="h-full w-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
+                                />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-xs font-bold uppercase text-[#111111] dark:text-[#F4F4F5]">
+                                  {s.name}
+                                </p>
+                                <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-[#9E1B24]">
+                                  {formatVND(s.price)}
+                                </p>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
         </div>
       </header>

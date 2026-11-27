@@ -6,6 +6,7 @@ import { RACK_GARMENTS, formatVND } from '../data/atelierData';
 import { Garment } from '../types/atelier';
 import { CutoutGarment } from '../components/ui/CutoutGarment';
 import { useCart } from '../context/CartContext';
+import { useModalScrollLock } from '../hooks/useLenis';
 
 interface ClothesLinePageProps {
   embedded?: boolean;
@@ -22,9 +23,11 @@ interface ClothesLinePageProps {
 export function ClothesLinePage({ embedded = false }: ClothesLinePageProps) {
   const { addToCart } = useCart();
   const ropeAreaRef = useRef<HTMLDivElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [selectedGarment, setSelectedGarment] = useState<Garment | null>(null);
+  useModalScrollLock(Boolean(selectedGarment), modalRef);
   const [selectedSize, setSelectedSize] = useState('L');
   const [justAdded, setJustAdded] = useState(false);
   const [showMaterialNote, setShowMaterialNote] = useState(false);
@@ -203,17 +206,23 @@ export function ClothesLinePage({ embedded = false }: ClothesLinePageProps) {
       <AnimatePresence>
         {selectedGarment && (
           <motion.div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedGarment.name}
             key={selectedGarment.id}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={() => setSelectedGarment(null)}
-            className="fixed inset-0 z-[85] flex items-center justify-center bg-[#111111]/45 p-4 text-[#111111] backdrop-blur-sm sm:p-6"
+            className="fixed inset-0 z-[95] flex items-center justify-center overscroll-contain bg-[#111111]/45 p-4 text-[#111111] backdrop-blur-sm sm:p-6"
           >
             <div
+              data-lenis-prevent
+              data-modal-scroll
               onClick={(e) => e.stopPropagation()}
-              className="mx-auto grid w-full max-w-4xl grid-cols-1 items-center gap-8 rounded-3xl border border-[#111111]/10 bg-[#FFFFFF] p-6 shadow-2xl sm:p-10 md:grid-cols-12 md:gap-10"
+              className="mx-auto grid max-h-[92vh] w-full max-w-4xl grid-cols-1 items-center gap-8 overflow-y-auto overscroll-contain rounded-3xl border border-[#111111]/10 bg-[#FFFFFF] p-6 shadow-2xl sm:p-10 md:grid-cols-12 md:gap-10"
             >
               <motion.div
                 initial={{ scale: 0.9, y: 14 }}

@@ -164,7 +164,7 @@ export const ProductCard = React.memo(function ProductCard({
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            toggleWishlist(baseId);
+            toggleWishlist(baseId, cardRef.current, activeGarment.sizes.includes('L') ? 'L' : activeGarment.sizes[0]);
           }}
           aria-label={wished ? `Bỏ lưu ${activeGarment.name}` : `Lưu yêu thích ${activeGarment.name}`}
           className={`absolute right-2.5 top-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-all active:scale-90 ${

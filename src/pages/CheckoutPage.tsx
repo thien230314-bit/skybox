@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, XCircle, Tag, ShieldCheck, ArrowLeft, Trash2, AlertCircle } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useModalScrollLock } from '../hooks/useLenis';
 import { formatVND } from '../data/atelierData';
 import { MagneticButton } from '../components/motion/MagneticButton';
 
@@ -22,6 +23,8 @@ export function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'qr' | 'card'>('qr');
   const [formError, setFormError] = useState('');
   const [confirmingOrder, setConfirmingOrder] = useState(false);
+  const confirmDialogRef = useRef<HTMLDivElement>(null);
+  useModalScrollLock(confirmingOrder, confirmDialogRef);
   const [confirmCancelOrder, setConfirmCancelOrder] = useState(false);
   const [orderCancelled, setOrderCancelled] = useState(false);
   const [placedSnapshot, setPlacedSnapshot] = useState<{
@@ -478,15 +481,18 @@ export function CheckoutPage() {
       {/* Pre-order Review & Confirmation Dialog */}
       {confirmingOrder && (
         <div
+          ref={confirmDialogRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="checkout-confirm-title"
           onClick={() => setConfirmingOrder(false)}
-          className="fixed inset-0 z-[95] flex items-center justify-center bg-[#111111]/55 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[95] flex items-center justify-center overscroll-contain bg-[#111111]/55 p-4 backdrop-blur-sm"
         >
           <div
+            data-lenis-prevent
+            data-modal-scroll
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-3xl border border-[#111111]/12 bg-[#FFFFFF] p-6 text-[#111111] shadow-2xl sm:p-8"
+            className="max-h-[92vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl border border-[#111111]/12 bg-[#FFFFFF] p-6 text-[#111111] shadow-2xl sm:p-8"
           >
             <div className="flex items-start gap-3 border-b border-[#111111]/15 pb-4">
               <AlertCircle size={20} strokeWidth={1.6} className="mt-0.5 shrink-0 text-[#9E1B24]" />

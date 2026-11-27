@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { MessageCircle, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface FloatingContactCtaProps {
@@ -59,6 +59,7 @@ function InstagramIcon() {
 export function FloatingContactCta({ hidden = false }: FloatingContactCtaProps) {
   const { t } = useLanguage();
   const [activeId, setActiveId] = useState<'zalo' | 'facebook' | 'instagram' | null>(null);
+  const [mobileExpanded, setMobileExpanded] = useState(false);
 
   useEffect(() => {
     if (!activeId) return;
@@ -148,7 +149,9 @@ export function FloatingContactCta({ hidden = false }: FloatingContactCtaProps) 
           onClick={() => setActiveId((prev) => (prev === ch.id ? null : ch.id))}
           aria-label={ch.aria}
           aria-pressed={activeId === ch.id}
-          className="cta-dock-item group pointer-events-auto relative flex items-center"
+          className={`cta-dock-item group pointer-events-auto relative items-center ${
+            mobileExpanded ? 'flex' : 'hidden sm:flex'
+          }`}
         >
           {/* Expanding Hover Tooltip */}
           <span className="pointer-events-none mr-2.5 hidden translate-x-1 whitespace-nowrap rounded-full border border-[#111111]/10 bg-[#111111] px-3 py-1.5 text-[11.5px] font-semibold text-white opacity-0 shadow-lg transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 dark:border-white/15 dark:bg-[#F4F4F5] dark:text-[#111111] sm:inline-block">
@@ -194,6 +197,32 @@ export function FloatingContactCta({ hidden = false }: FloatingContactCtaProps) 
           </span>
         </button>
       ))}
+
+      {/* Mobile Compact Toggle Trigger (< 640px) so bottom-right UI stays unobstructed */}
+      <button
+        type="button"
+        onClick={() => {
+          setMobileExpanded((prev) => {
+            if (prev) setActiveId(null);
+            return !prev;
+          });
+        }}
+        aria-expanded={mobileExpanded}
+        aria-label={
+          mobileExpanded
+            ? t('Thu gọn kênh tư vấn', 'Collapse consultation channels')
+            : t('Mở kênh tư vấn Zalo / Facebook / Instagram', 'Open Zalo / Facebook / Instagram chat')
+        }
+        className="pointer-events-auto relative flex h-11 w-11 items-center justify-center rounded-xl bg-[#0068FF] text-white shadow-[0_10px_24px_rgba(0,104,255,0.42)] ring-2 ring-white/90 transition-transform active:scale-95 dark:ring-[#15151A] sm:hidden"
+      >
+        {mobileExpanded ? <X size={18} strokeWidth={2.2} /> : <MessageCircle size={19} strokeWidth={2} />}
+        {!mobileExpanded && (
+          <span
+            aria-hidden="true"
+            className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-[#22C55E] dark:border-[#15151A]"
+          />
+        )}
+      </button>
     </aside>
   );
 }

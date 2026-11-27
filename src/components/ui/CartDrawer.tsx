@@ -197,11 +197,12 @@ export function CartDrawer() {
                       item.garment.id.startsWith('shoe-') ||
                       /^\d{2}$/.test(item.size) ||
                       item.garment.category?.toLowerCase().includes('giày');
-                    const availableSizes = isShoeRow
-                      ? ['38', '39', '40', '41', '42', '43']
+                    const baseSizes = isShoeRow
+                      ? ['38', '39', '40', '41', '42', '43', '44', '45', '46']
                       : item.garment.sizes?.length
                       ? item.garment.sizes
                       : [item.size];
+                    const availableSizes = Array.from(new Set([...baseSizes, item.size]));
 
                     return (
                       <li key={rowKey} className="py-4 first:pt-0">

@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { Garment } from '../types/atelier';
 import { formatVND } from '../data/atelierData';
+import { WishlistHeartButton } from '../components/ui/WishlistHeartButton';
+import { getBaseGarmentId } from '../utils/variantHelper';
 import {
   BODY_PRESETS,
   BODY_SHAPE_OPTIONS,
@@ -114,14 +116,24 @@ function MatchedProductCard({
             >
               {item.title}
             </Link>
-            <button
-              type="button"
-              onClick={() => onQuickView(item.garment)}
-              aria-label={`Xem nhanh ${item.title}`}
-              className="shrink-0 text-[#6B6B6A] transition-colors hover:text-[#111111]"
-            >
-              <Eye size={13} strokeWidth={1.4} />
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <WishlistHeartButton
+                itemId={getBaseGarmentId(item.garment.id)}
+                itemName={item.title}
+                preferredSize={item.recommendedSize}
+                originRef={imgRef}
+                size="sm"
+                className="h-7 w-7 border-transparent bg-transparent"
+              />
+              <button
+                type="button"
+                onClick={() => onQuickView(item.garment)}
+                aria-label={`Xem nhanh ${item.title}`}
+                className="shrink-0 text-[#6B6B6A] transition-colors hover:text-[#111111]"
+              >
+                <Eye size={13} strokeWidth={1.4} />
+              </button>
+            </div>
           </div>
 
           <div className="mt-0.5 flex items-center justify-between text-xs text-[#6B6B6A]">
