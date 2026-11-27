@@ -264,7 +264,7 @@ export function LookbookPage({ embedded = false }: LookbookPageProps) {
             </div>
 
             {/* 5 Cutout Looks in 3D Diagonal Lineup */}
-            <div className="relative my-auto flex h-[450px] w-full items-center justify-center overflow-hidden">
+            <div className="lookbook-studio-stage relative my-auto mt-4 flex h-[450px] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#111111]/6 dark:border-white/15">
               {activeLineup.map((model, idx) => {
                 const slotIdx = (idx - activeModelIdx + totalModels) % totalModels;
                 const slot = LINEUP_SLOTS[slotIdx];
@@ -312,7 +312,7 @@ export function LookbookPage({ embedded = false }: LookbookPageProps) {
                     {/* Realistic Elliptical Floor Contact Shadow */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none -mt-3 h-5 w-36 rounded-full bg-[radial-gradient(closest-side,rgba(17, 17, 17,0.32),transparent)]"
+                      className="pointer-events-none -mt-3 h-5 w-36 rounded-full bg-[radial-gradient(closest-side,rgba(17,17,17,0.26),transparent)]"
                     />
                   </motion.div>
                 );
