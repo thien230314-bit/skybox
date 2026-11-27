@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /thanh-toan
+
+Sitemap: https://skybox.vn/sitemap.xml

@@ -1,0 +1,384 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-alabaster: #FFFFFF;
+  --color-ecru: #F5F5F5;
+  --color-obsidian: #111111;
+  --color-taupe: #6B7280;
+  --color-burgundy: #9E1B24;
+  --font-serif: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --animate-accordion-down: accordion-down 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-accordion-up: accordion-up 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+@layer base {
+  html {
+    background-color: #FFFFFF;
+    color: #111111;
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  html.dark {
+    background-color: #0D0D10;
+    color: #F4F4F5;
+    color-scheme: dark;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: #FFFFFF;
+    color: #111111;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  html.dark body {
+    background-color: #0D0D10;
+    color: #F4F4F5;
+  }
+
+  ::selection {
+    background-color: #111111;
+    color: #FFFFFF;
+  }
+
+  html.dark ::selection {
+    background-color: #F4F4F5;
+    color: #111111;
+  }
+
+  /* Vietnamese modern fashion heading voice: clean geometric sans, crisp weights, natural tracking */
+  .font-editorial {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.012em;
+    line-height: 1.22;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 1.5px solid #111111;
+    outline-offset: 2px;
+  }
+
+  html.dark button:focus-visible,
+  html.dark a:focus-visible,
+  html.dark input:focus-visible,
+  html.dark select:focus-visible {
+    outline-color: #F4F4F5;
+  }
+}
+
+/* ========================= STUDIO GARMENT STAGES ========================= */
+/* Keeps both jet-black hoodies & white Oxford shirts crisp across Light & Dark mode */
+.studio-stage {
+  background: radial-gradient(circle at 50% 38%, #FFFFFF 0%, #F1F0EC 86%);
+}
+
+html.dark .studio-stage {
+  background: radial-gradient(circle at 50% 40%, #3E3E47 0%, #23232A 88%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.studio-alcove {
+  background: linear-gradient(180deg, #F7F6F2 0%, #FFFFFF 54%, #F3F1ED 100%);
+}
+
+html.dark .studio-alcove {
+  background: linear-gradient(180deg, #25252C 0%, #32323C 52%, #212128 100%);
+}
+
+/* =========================== DARK MODE SURFACE ENGINE =========================== */
+html.dark .bg-white:not(.hero-cta-bright),
+html.dark .bg-\[\#FFFFFF\]:not(.hero-cta-bright),
+html.dark .bg-white\/98,
+html.dark .bg-white\/95,
+html.dark .bg-white\/92,
+html.dark .bg-white\/90,
+html.dark .bg-white\/88,
+html.dark .bg-white\/85,
+html.dark .bg-white\/80,
+html.dark .md\:bg-white\/88,
+html.dark .bg-\[\#FFFFFF\]\/92,
+html.dark .bg-\[\#FFFFFF\]\/90,
+html.dark .bg-\[\#FFFFFF\]\/88,
+html.dark .bg-\[\#FFFFFF\]\/85 {
+  background-color: #15151A !important;
+}
+
+html.dark .bg-\[\#FAFAFA\],
+html.dark .bg-\[\#F6F5F2\],
+html.dark .bg-\[\#F6F6F5\],
+html.dark .bg-\[\#F5F5F4\],
+html.dark .bg-\[\#F4F4F5\],
+html.dark .md\:bg-\[\#F4F4F5\],
+html.dark .bg-\[\#F4F4F5\]\/90,
+html.dark .bg-\[\#F4F4F5\]\/85,
+html.dark .bg-\[\#F4F4F5\]\/80,
+html.dark .bg-\[\#F4F4F5\]\/75,
+html.dark .bg-\[\#F5F5F4\]\/80,
+html.dark .bg-\[\#F5F5F4\]\/65,
+html.dark .bg-\[\#F5F5F4\]\/60,
+html.dark .bg-\[\#F5F5F4\]\/55,
+html.dark .bg-\[\#F5F5F4\]\/45,
+html.dark .bg-\[\#F6F6F5\]\/75 {
+  background-color: #1D1D24 !important;
+}
+
+html.dark .text-\[\#111111\]:not(.hero-cta-bright) {
+  color: #F4F4F5 !important;
+}
+
+html.dark .text-\[\#111111\]\/80,
+html.dark .text-\[\#111111\]\/75,
+html.dark .text-\[\#111111\]\/70,
+html.dark .text-\[\#111111\]\/60 {
+  color: rgba(244, 244, 245, 0.85) !important;
+}
+
+html.dark .text-\[\#52525B\],
+html.dark .text-\[\#6B6B6A\],
+html.dark .text-\[\#6B7280\] {
+  color: #A1A1AA !important;
+}
+
+html.dark .border-\[\#111111\]\/8,
+html.dark .border-\[\#111111\]\/10,
+html.dark .border-\[\#111111\]\/12,
+html.dark .border-\[\#111111\]\/15,
+html.dark .border-\[\#111111\]\/18,
+html.dark .border-\[\#111111\]\/20 {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html.dark .border-\[\#111111\]\/25,
+html.dark .border-\[\#111111\]\/30,
+html.dark .border-\[\#111111\]\/40 {
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+html.dark .divide-\[\#111111\]\/8 > :not(:last-child),
+html.dark .divide-\[\#111111\]\/10 > :not(:last-child),
+html.dark .divide-\[\#111111\]\/12 > :not(:last-child) {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark .ring-black\/5,
+html.dark .ring-black\/6,
+html.dark .ring-black\/8,
+html.dark .ring-black\/\[0\.04\],
+html.dark .ring-black\/\[0\.06\] {
+  --tw-ring-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Inverted crisp tactile primary pills & active tabs in Dark Mode */
+html.dark button.bg-\[\#111111\],
+html.dark a.bg-\[\#111111\].rounded-full,
+html.dark span.bg-\[\#111111\],
+html.dark .data-\[state\=active\]\:bg-\[\#111111\][data-state="active"] {
+  background-color: #F4F4F5 !important;
+  color: #111111 !important;
+}
+
+html.dark button.bg-\[\#111111\] *,
+html.dark a.bg-\[\#111111\].rounded-full *,
+html.dark span.absolute.bg-\[\#111111\] + span,
+html.dark span.absolute.bg-\[\#111111\] + span *,
+html.dark .data-\[state\=active\]\:bg-\[\#111111\][data-state="active"] * {
+  color: #111111 !important;
+}
+
+html.dark button.bg-\[\#111111\]:hover,
+html.dark a.bg-\[\#111111\].rounded-full:hover {
+  background-color: #9E1B24 !important;
+  color: #FFFFFF !important;
+}
+
+html.dark button.bg-\[\#111111\]:hover *,
+html.dark a.bg-\[\#111111\].rounded-full:hover * {
+  color: #FFFFFF !important;
+}
+
+/* Keep solid dark Bento card/section readable in Dark Mode */
+html.dark a.bg-\[\#111111\].rounded-3xl {
+  background-color: #18181F !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+html.dark .hover\:text-\[\#111111\]:hover {
+  color: #FFFFFF !important;
+}
+
+html.dark .hover\:bg-\[\#111111\]:hover {
+  background-color: #F4F4F5 !important;
+  color: #111111 !important;
+}
+
+html.dark .hover\:bg-\[\#F4F4F5\]:hover,
+html.dark .hover\:bg-\[\#ECEAE4\]:hover {
+  background-color: #26262F !important;
+}
+
+.label-micro {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ==================== FLOATING CONTACT CTA ANIMATIONS ==================== */
+@keyframes cta-shake-strong {
+  0%,
+  50%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  5% {
+    transform: translate3d(0, -4px, 0) rotate(-14deg) scale(1.1);
+  }
+  10% {
+    transform: translate3d(0, -4px, 0) rotate(14deg) scale(1.1);
+  }
+  15% {
+    transform: translate3d(-2px, -2px, 0) rotate(-12deg) scale(1.09);
+  }
+  20% {
+    transform: translate3d(2px, -2px, 0) rotate(12deg) scale(1.09);
+  }
+  25% {
+    transform: translate3d(0, -3px, 0) rotate(-9deg) scale(1.07);
+  }
+  30% {
+    transform: translate3d(0, -2px, 0) rotate(9deg) scale(1.06);
+  }
+  36% {
+    transform: translate3d(0, 0, 0) rotate(-4deg) scale(1.03);
+  }
+  42% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes cta-ring-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  75% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.cta-shake-strong {
+  animation: cta-shake-strong 2.3s ease-in-out infinite;
+  will-change: transform;
+}
+
+.cta-shake-stagger-1 {
+  animation: cta-shake-strong 2.3s ease-in-out 0.35s infinite;
+  will-change: transform;
+}
+
+.cta-shake-stagger-2 {
+  animation: cta-shake-strong 2.3s ease-in-out 0.7s infinite;
+  will-change: transform;
+}
+
+.cta-ring-pulse {
+  animation: cta-ring-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.cta-ring-pulse-delay {
+  animation: cta-ring-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) 0.9s infinite;
+}
+
+.cta-dock-item:hover .cta-shake-strong,
+.cta-dock-item:hover .cta-shake-stagger-1,
+.cta-dock-item:hover .cta-shake-stagger-2 {
+  animation-play-state: paused;
+}
+
+/* ========================= ROUTE SKELETON SHIMMER ========================= */
+@keyframes skeleton-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-bone {
+  background: linear-gradient(90deg, #ECECEF 25%, #F7F7F9 50%, #ECECEF 75%);
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.35s ease-in-out infinite;
+}
+
+html.dark .skeleton-bone {
+  background: linear-gradient(90deg, #1E1E26 25%, #2A2A35 50%, #1E1E26 75%);
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
