@@ -1,6 +1,6 @@
 import { type MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import {
   Menu,
   X,
@@ -180,8 +180,21 @@ export function Navbar() {
     toggleTheme(e.currentTarget);
   };
 
+  const { scrollYProgress } = useScroll();
+  const scrollScaleX = useSpring(scrollYProgress, {
+    stiffness: 280,
+    damping: 32,
+    restDelta: 0.001,
+  });
+
   return (
     <>
+      <motion.div
+        aria-hidden="true"
+        data-testid="scroll-progress-bar"
+        style={{ scaleX: scrollScaleX }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-[55] h-[2px] origin-left bg-[#9E1B24]/90"
+      />
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50 md:px-2.5 md:pt-3 lg:px-5 lg:pt-3.5 xl:px-8 xl:pt-4">
         <div
           className={`pointer-events-auto relative mx-auto transition-all duration-300 ${

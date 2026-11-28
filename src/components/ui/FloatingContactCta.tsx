@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { MessageCircle, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -114,115 +115,201 @@ export function FloatingContactCta({ hidden = false }: FloatingContactCtaProps) 
 
   return (
     <aside
+      data-floating-dock="cta"
       aria-label={t('Kênh tư vấn trực tiếp', 'Direct Consultation Channels')}
       className="pointer-events-none fixed bottom-4 right-3 z-[78] flex flex-col items-end gap-2.5 sm:bottom-5 sm:right-5 sm:gap-3"
     >
-      {activeChannel && (
-        <div
-          role="status"
-          className="pointer-events-auto mb-0.5 flex max-w-[235px] items-start gap-2.5 rounded-2xl border border-[#111111]/12 bg-white/95 px-3.5 py-2.5 text-left text-[#111111] shadow-xl backdrop-blur-md dark:border-white/15 dark:bg-[#15151A]/95 dark:text-[#F4F4F5]"
-        >
-          <div className="min-w-0 flex-1">
-            <p className="text-[11.5px] font-bold">{activeChannel.handle}</p>
-            <p className="mt-0.5 text-[10.5px] leading-snug text-[#6B7280] dark:text-[#A1A1AA]">
-              {t(
-                'Nút liên hệ minh họa · Tư vấn trực tuyến 09:30 – 21:30.',
-                'Symbolic contact button · Online stylist 09:30 – 21:30.'
-              )}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActiveId(null)}
-            aria-label={t('Đóng thông báo liên hệ', 'Close contact notice')}
-            className="mt-0.5 shrink-0 rounded-md p-0.5 text-[#6B7280] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-white"
+      <AnimatePresence>
+        {activeChannel && (
+          <motion.div
+            key={activeChannel.id}
+            role="status"
+            initial={{ opacity: 0, y: 10, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+            className="pointer-events-auto mb-0.5 flex max-w-[235px] items-start gap-2.5 rounded-2xl border border-[#111111]/12 bg-white/95 px-3.5 py-2.5 text-left text-[#111111] shadow-xl backdrop-blur-md dark:border-white/15 dark:bg-[#15151A]/95 dark:text-[#F4F4F5]"
           >
-            <X size={13} />
-          </button>
-        </div>
-      )}
+            <div className="min-w-0 flex-1">
+              <p className="text-[11.5px] font-bold">{activeChannel.handle}</p>
+              <p className="mt-0.5 text-[10.5px] leading-snug text-[#6B7280] dark:text-[#A1A1AA]">
+                {t(
+                  'Nút liên hệ minh họa · Tư vấn trực tuyến 09:30 – 21:30.',
+                  'Symbolic contact button · Online stylist 09:30 – 21:30.'
+                )}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveId(null)}
+              aria-label={t('Đóng thông báo liên hệ', 'Close contact notice')}
+              className="mt-0.5 shrink-0 rounded-md p-0.5 text-[#6B7280] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-white"
+            >
+              <X size={13} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {channels.map((ch) => (
-        <button
-          key={ch.id}
-          type="button"
-          onClick={() => setActiveId((prev) => (prev === ch.id ? null : ch.id))}
-          aria-label={ch.aria}
-          aria-pressed={activeId === ch.id}
-          className={`cta-dock-item group pointer-events-auto relative items-center ${
-            mobileExpanded ? 'flex' : 'hidden sm:flex'
-          }`}
-        >
-          {/* Expanding Hover Tooltip */}
-          <span className="pointer-events-none mr-2.5 hidden translate-x-1 whitespace-nowrap rounded-full border border-[#111111]/10 bg-[#111111] px-3 py-1.5 text-[11.5px] font-semibold text-white opacity-0 shadow-lg transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 dark:border-white/15 dark:bg-[#F4F4F5] dark:text-[#111111] sm:inline-block">
-            {ch.tooltip}
-          </span>
-
-          {/* Pulsing "Tư vấn" / "Chat" Pill next to Zalo on ultra-wide viewports so laptop controls stay unobstructed */}
-          {ch.badge && (
-            <span className="mr-1.5 hidden items-center gap-1 rounded-full border border-[#0068FF]/25 bg-white/95 px-2.5 py-1 text-[10.5px] font-bold tracking-tight text-[#0068FF] shadow-md backdrop-blur-md transition-opacity group-hover:opacity-0 dark:border-[#60A5FA]/30 dark:bg-[#15151A]/95 dark:text-[#60A5FA] 2xl:inline-flex">
-              <span className="h-1.5 w-1.5 animate-ping rounded-full bg-[#22C55E]" />
-              <span>{ch.badge}</span>
+      {/* Desktop Dock (>= 1024px): all 3 brand CTAs stay visible */}
+      <div className="hidden lg:flex lg:flex-col lg:items-end lg:gap-3">
+        {channels.map((ch) => (
+          <button
+            key={ch.id}
+            type="button"
+            onClick={() => setActiveId((prev) => (prev === ch.id ? null : ch.id))}
+            aria-label={ch.aria}
+            aria-pressed={activeId === ch.id}
+            className="cta-dock-item group pointer-events-auto relative flex items-center"
+          >
+            <span className="pointer-events-none mr-2.5 inline-block translate-x-1 whitespace-nowrap rounded-full border border-[#111111]/10 bg-[#111111] px-3 py-1.5 text-[11.5px] font-semibold text-white opacity-0 shadow-lg transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 dark:border-white/15 dark:bg-[#F4F4F5] dark:text-[#111111]">
+              {ch.tooltip}
             </span>
-          )}
 
-          {/* Brand Square CTA with Dual Sonar Rings + Strong Shake */}
-          <span className="relative flex h-[44px] w-[44px] items-center justify-center sm:h-[50px] sm:w-[50px]">
-            {ch.hasPulse && (
-              <>
-                <span
-                  aria-hidden="true"
-                  className={`cta-ring-pulse pointer-events-none absolute inset-0 rounded-xl sm:rounded-2xl ${ch.ringColor}`}
-                />
+            {ch.badge && (
+              <span className="mr-1.5 hidden items-center gap-1 rounded-full border border-[#0068FF]/25 bg-white/95 px-2.5 py-1 text-[10.5px] font-bold tracking-tight text-[#0068FF] shadow-md backdrop-blur-md transition-opacity group-hover:opacity-0 dark:border-[#60A5FA]/30 dark:bg-[#15151A]/95 dark:text-[#60A5FA] 2xl:inline-flex">
+                <span className="h-1.5 w-1.5 animate-ping rounded-full bg-[#22C55E]" />
+                <span>{ch.badge}</span>
+              </span>
+            )}
+
+            <span className="relative flex h-[50px] w-[50px] items-center justify-center">
+              {ch.hasPulse && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className={`cta-ring-pulse pointer-events-none absolute inset-0 rounded-2xl ${ch.ringColor}`}
+                  />
+                  {ch.id === 'zalo' && (
+                    <span
+                      aria-hidden="true"
+                      className={`cta-ring-pulse-delay pointer-events-none absolute inset-0 rounded-2xl ${ch.ringColor}`}
+                    />
+                  )}
+                </>
+              )}
+
+              <span
+                className={`${ch.shakeClass} relative flex h-[50px] w-[50px] items-center justify-center rounded-2xl ring-2 ring-white/90 transition-transform duration-200 group-hover:scale-110 active:scale-95 dark:ring-[#15151A] ${ch.bgClass}`}
+              >
+                {ch.icon}
                 {ch.id === 'zalo' && (
                   <span
                     aria-hidden="true"
-                    className={`cta-ring-pulse-delay pointer-events-none absolute inset-0 rounded-xl sm:rounded-2xl ${ch.ringColor}`}
+                    className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-[#22C55E] dark:border-[#15151A]"
                   />
                 )}
-              </>
-            )}
-
-            <span
-              className={`${ch.shakeClass} relative flex h-[44px] w-[44px] items-center justify-center rounded-xl ring-2 ring-white/90 transition-transform duration-200 group-hover:scale-110 active:scale-95 dark:ring-[#15151A] sm:h-[50px] sm:w-[50px] sm:rounded-2xl ${ch.bgClass}`}
-            >
-              {ch.icon}
-              {ch.id === 'zalo' && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-[#22C55E] dark:border-[#15151A]"
-                />
-              )}
+              </span>
             </span>
-          </span>
-        </button>
-      ))}
+          </button>
+        ))}
+      </div>
 
-      {/* Mobile Compact Toggle Trigger (< 640px) so bottom-right UI stays unobstructed */}
-      <button
-        type="button"
-        onClick={() => {
-          setMobileExpanded((prev) => {
-            if (prev) setActiveId(null);
-            return !prev;
-          });
-        }}
-        aria-expanded={mobileExpanded}
-        aria-label={
-          mobileExpanded
-            ? t('Thu gọn kênh tư vấn', 'Collapse consultation channels')
-            : t('Mở kênh tư vấn Zalo / Facebook / Instagram', 'Open Zalo / Facebook / Instagram chat')
-        }
-        className="pointer-events-auto relative flex h-11 w-11 items-center justify-center rounded-xl bg-[#0068FF] text-white shadow-[0_10px_24px_rgba(0,104,255,0.42)] ring-2 ring-white/90 transition-transform active:scale-95 dark:ring-[#15151A] sm:hidden"
-      >
-        {mobileExpanded ? <X size={18} strokeWidth={2.2} /> : <MessageCircle size={19} strokeWidth={2} />}
-        {!mobileExpanded && (
-          <span
-            aria-hidden="true"
-            className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-[#22C55E] dark:border-[#15151A]"
-          />
-        )}
-      </button>
+      {/* Mobile & Tablet (< 1024px): 1 compact trigger expanding with spring stagger into 3 CTAs */}
+      <div className="flex flex-col items-end gap-2.5 lg:hidden">
+        <AnimatePresence>
+          {mobileExpanded &&
+            channels.map((ch, idx) => (
+              <motion.button
+                key={ch.id}
+                type="button"
+                data-testid={`mobile-cta-${ch.id}`}
+                onClick={() => setActiveId((prev) => (prev === ch.id ? null : ch.id))}
+                aria-label={ch.aria}
+                aria-pressed={activeId === ch.id}
+                initial={{ opacity: 0, y: 20, scale: 0.55 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 16, scale: 0.5 }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 440,
+                  damping: 24,
+                  delay: (channels.length - 1 - idx) * 0.055,
+                }}
+                whileTap={{ scale: 0.92 }}
+                className="pointer-events-auto flex origin-bottom-right items-center gap-2"
+              >
+                <span className="rounded-full border border-[#111111]/10 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#111111] shadow-md backdrop-blur-md dark:border-white/15 dark:bg-[#15151A]/95 dark:text-[#F4F4F5]">
+                  {ch.name}
+                </span>
+                <span
+                  className={`relative flex h-11 w-11 items-center justify-center rounded-xl ring-2 ring-white/90 dark:ring-[#15151A] ${ch.bgClass}`}
+                >
+                  {ch.icon}
+                </span>
+              </motion.button>
+            ))}
+        </AnimatePresence>
+
+        <motion.button
+          type="button"
+          data-testid="mobile-cta-toggle"
+          onClick={() => {
+            setMobileExpanded((prev) => {
+              if (prev) setActiveId(null);
+              return !prev;
+            });
+          }}
+          aria-expanded={mobileExpanded}
+          aria-label={
+            mobileExpanded
+              ? t('Thu gọn kênh tư vấn', 'Collapse consultation channels')
+              : t('Mở kênh tư vấn Zalo / Facebook / Instagram', 'Open Zalo / Facebook / Instagram chat')
+          }
+          whileTap={{ scale: 0.92 }}
+          className={`pointer-events-auto relative flex h-12 w-12 items-center justify-center rounded-2xl ring-2 ring-white/90 transition-colors duration-200 dark:ring-[#15151A] ${
+            mobileExpanded
+              ? 'bg-[#111111] text-white shadow-[0_12px_28px_rgba(17,17,17,0.35)] dark:bg-[#F4F4F5] dark:text-[#111111]'
+              : 'bg-[#0068FF] text-white shadow-[0_10px_24px_rgba(0,104,255,0.42)]'
+          }`}
+        >
+          {!mobileExpanded && (
+            <>
+              <span
+                aria-hidden="true"
+                className="cta-ring-pulse pointer-events-none absolute inset-0 rounded-2xl bg-[#0068FF]/40"
+              />
+              <span
+                aria-hidden="true"
+                className="cta-ring-pulse-delay pointer-events-none absolute inset-0 rounded-2xl bg-[#0068FF]/35"
+              />
+            </>
+          )}
+
+          <AnimatePresence mode="wait" initial={false}>
+            {mobileExpanded ? (
+              <motion.span
+                key="close"
+                initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                transition={{ type: 'spring', stiffness: 460, damping: 24 }}
+                className="relative flex items-center justify-center"
+              >
+                <X size={20} strokeWidth={2.3} />
+              </motion.span>
+            ) : (
+              <motion.span
+                key="open"
+                initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                transition={{ type: 'spring', stiffness: 460, damping: 24 }}
+                className="relative flex items-center justify-center"
+              >
+                <MessageCircle size={21} strokeWidth={2.1} />
+              </motion.span>
+            )}
+          </AnimatePresence>
+
+          {!mobileExpanded && (
+            <span
+              aria-hidden="true"
+              className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-[#22C55E] dark:border-[#15151A]"
+            />
+          )}
+        </motion.button>
+      </div>
     </aside>
   );
 }

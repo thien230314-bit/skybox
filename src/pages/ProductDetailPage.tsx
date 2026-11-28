@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronLeft,
   ChevronRight,
@@ -13,6 +14,7 @@ import {
   Minus,
   Heart,
   ArrowLeft,
+  Check,
 } from 'lucide-react';
 import { GARMENTS, formatVND } from '../data/atelierData';
 import { Garment } from '../types/atelier';
@@ -69,6 +71,32 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
   const [fitWeight, setFitWeight] = useState(
     () => loadSavedBodyProfile()?.weightKg ?? DEFAULT_BODY_PROFILE.weightKg
   );
+  const [showStickyMobileBar, setShowStickyMobileBar] = useState(false);
+  const buyActionsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setShowStickyMobileBar(false);
+  }, [garment?.id]);
+
+  useEffect(() => {
+    document.documentElement.dataset.stickyBuyBar = showStickyMobileBar ? '1' : '0';
+    return () => {
+      delete document.documentElement.dataset.stickyBuyBar;
+    };
+  }, [showStickyMobileBar]);
+
+  useEffect(() => {
+    const target = buyActionsRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowStickyMobileBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      },
+      { threshold: 0 }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [garment?.id]);
 
   useEffect(() => {
     if (!garment) return;
@@ -130,18 +158,40 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
       : garment?.gender === 'nu'
       ? t('Thiết kế Nữ', "Women's Fit")
       : t('Thiết kế Nam', "Men's Fit");
+  const myFitSize = useMemo(() => {
+    if (!garment) return null;
+    return garment.sizes.includes(liveFitRec.size) ? liveFitRec.size : null;
+  }, [garment, liveFitRec.size]);
+
+  const recentlyViewed = useMemo(() => {
+    if (!garment) return [];
+    try {
+      const raw = localStorage.getItem('aurelia-recent-ids');
+      const ids: string[] = raw ? JSON.parse(raw) : [];
+      return ids
+        .filter((itemId) => itemId !== garment.id)
+        .map((itemId) => GARMENTS.find((g) => g.id === itemId))
+        .filter((g): g is Garment => Boolean(g))
+        .slice(0, 6);
+    } catch {
+      return [];
+    }
+  }, [garment]);
+
   const rackHref = `/gia-treo${garment?.rackGroup ? `?ke=${encodeURIComponent(garment.rackGroup)}` : ''}`;
 
   if (!garment || !activeGarment) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center px-5 pt-28 text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9E1B24]">404</p>
-        <h1 className="mt-2 font-display text-3xl font-bold">Không tìm thấy thiết kế này</h1>
+        <h1 className="mt-2 font-display text-3xl font-bold">
+          {t('Không tìm thấy thiết kế này', 'Design Not Found')}
+        </h1>
         <Link
           to="/gia-treo"
           className="mt-6 inline-flex min-h-[44px] items-center rounded-full bg-[#111111] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#FFFFFF]"
         >
-          Quay lại giá treo cửa hàng
+          {t('Quay lại giá treo cửa hàng', 'Back to Store Racks')}
         </Link>
       </div>
     );
@@ -186,18 +236,18 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 md:px-8">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="mb-7 flex flex-wrap items-center gap-2 text-xs text-[#6B6B6A]">
-          <Link to="/" className="hover:text-[#111111]">Trang chủ</Link>
+          <Link to="/" className="hover:text-[#111111]">{t('Trang chủ', 'Home')}</Link>
           <ChevronRight size={13} />
-          <Link to="/gia-treo" className="hover:text-[#111111]">Giá treo cửa hàng</Link>
+          <Link to="/gia-treo" className="hover:text-[#111111]">{t('Giá treo cửa hàng', 'Store Racks')}</Link>
           <ChevronRight size={13} />
           <Link
             to={rackHref}
             className="hover:text-[#111111]"
           >
-            {garment.category}
+            {activeGarment.category}
           </Link>
           <ChevronRight size={13} />
-          <span className="font-medium text-[#111111]">{garment.name}</span>
+          <span className="font-medium text-[#111111]">{activeGarment.name}</span>
         </nav>
 
         {/* Main 2-Column Product Layout (Side-by-side from md: 768px) */}
@@ -205,28 +255,34 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
           {/* Left: Modern Curved Gallery Stage */}
           <div className="md:col-span-6 lg:col-span-7">
             <div className="studio-stage relative aspect-[3/4] max-h-[560px] w-full overflow-hidden rounded-3xl border border-[#111111]/10 md:max-h-[640px]">
-              <img
-                key={`${activeGarment.id}-${angleIdx}-${currentAngle.src}`}
-                src={currentAngle.src}
-                alt={`${activeGarment.name} — ${currentAngle.label}`}
-                style={{
-                  objectPosition:
-                    !isHeroCutout && !isHeroTransparentModel
-                      ? currentAngle.objectPosition ?? '50% 20%'
-                      : undefined,
-                  transform:
-                    currentAngle.scale && currentAngle.scale !== 1
-                      ? `scale(${currentAngle.scale})`
-                      : undefined,
-                }}
-                className={`h-full w-full transition-all duration-300 will-change-transform ${
-                  isHeroTransparentModel
-                    ? 'object-contain object-top p-3'
-                    : isHeroCutout
-                    ? 'object-contain p-6 sm:p-8'
-                    : 'object-cover object-top'
-                }`}
-              />
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.img
+                  key={`${activeGarment.id}-${angleIdx}-${currentAngle.src}`}
+                  src={currentAngle.src}
+                  alt={`${activeGarment.name} — ${currentAngle.label}`}
+                  initial={{ opacity: 0.22 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0.22 }}
+                  transition={{ duration: 0.16, ease: 'easeOut' }}
+                  style={{
+                    objectPosition:
+                      !isHeroCutout && !isHeroTransparentModel
+                        ? currentAngle.objectPosition ?? '50% 20%'
+                        : undefined,
+                    transform:
+                      currentAngle.scale && currentAngle.scale !== 1
+                        ? `scale(${currentAngle.scale})`
+                        : undefined,
+                  }}
+                  className={`h-full w-full will-change-transform ${
+                    isHeroTransparentModel
+                      ? 'object-contain object-top p-3'
+                      : isHeroCutout
+                      ? 'object-contain p-6 sm:p-8'
+                      : 'object-cover object-top'
+                  }`}
+                />
+              </AnimatePresence>
 
               {/* Top-left frosted pill */}
               <div className="pointer-events-none absolute left-4 top-4 z-20 rounded-full border border-[#111111]/12 bg-[#FFFFFF]/88 px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#111111] backdrop-blur-md">
@@ -246,7 +302,7 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
                       : 'border-[#111111]/15 bg-[#FFFFFF]/92 text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-[#FFFFFF]'
                   }`}
                 >
-                  <span>{isViewingModel ? 'Xem ảnh sản phẩm' : 'Xem ảnh người mẫu mặc'}</span>
+                  <span>{isViewingModel ? t('Xem ảnh sản phẩm', 'View Product') : t('Xem ảnh người mẫu mặc', 'View on Model')}</span>
                 </button>
               )}
 
@@ -336,9 +392,9 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
             </div>
 
             <h1 className="mt-3 font-display text-3xl font-bold leading-tight text-[#111111] sm:text-4xl">
-              {garment.name}
+              {activeGarment.name}
             </h1>
-            <p className="mt-1.5 text-sm text-[#6B6B6A]">{garment.subtitle}</p>
+            <p className="mt-1.5 text-sm text-[#6B6B6A]">{activeGarment.subtitle}</p>
 
             <div className="mt-5 flex flex-wrap items-baseline justify-between gap-3">
               <p className="font-display text-3xl font-bold tabular-nums text-[#111111]">
@@ -346,7 +402,7 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
               </p>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#111111]/15 bg-[#F4F4F5] px-3 py-1 text-xs font-semibold text-[#111111]">
                 <span className="h-2 w-2 rounded-full bg-[#111111]" aria-hidden="true" />
-                Còn hàng · Sẵn sàng giao ngay
+                {t('Còn hàng · Sẵn sàng giao ngay', 'In stock · Ready to ship')}
               </span>
             </div>
 
@@ -358,7 +414,7 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
             {garment.colorVariants && garment.colorVariants.length > 1 && (
               <div className="mt-6 border-t border-[#111111]/12 pt-5">
                 <p className="mb-2.5 text-xs font-semibold text-[#111111]">
-                  Màu sắc: <span className="font-normal text-[#6B6B6A]">{activeGarment.colorway}</span>
+                  {t('Màu sắc:', 'Color:')} <span className="font-normal text-[#6B6B6A]">{activeGarment.colorway}</span>
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {garment.colorVariants.map((variant, idx) => {
@@ -381,7 +437,7 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
                           className="h-3.5 w-3.5 rounded-full border border-black/15"
                           style={{ backgroundColor: variant.hex }}
                         />
-                        <span>{variant.name}</span>
+                        <span>{localizeCatalogText(variant.name, lang)}</span>
                       </button>
                     );
                   })}
@@ -392,9 +448,30 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
             {/* Size & Inline Interactive Size Advisor */}
             <div className="mt-7 border-t border-[#111111]/12 pt-6">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold uppercase tracking-[0.1em] text-[#111111]">
-                  Chọn size ({selectedSize})
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold uppercase tracking-[0.1em] text-[#111111]">
+                    {t('Chọn size', 'Select Size')} ({selectedSize})
+                  </span>
+                  {myFitSize && (
+                    <button
+                      type="button"
+                      data-testid="pdp-my-fit"
+                      onClick={() => setSelectedSize(myFitSize)}
+                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold transition-colors active:scale-95 ${
+                        selectedSize === myFitSize
+                          ? 'border-[#16A34A]/30 bg-[#16A34A]/10 text-[#15803D] dark:text-[#4ADE80]'
+                          : 'border-[#9E1B24]/30 bg-[#9E1B24]/8 text-[#9E1B24] hover:bg-[#9E1B24] hover:text-white'
+                      }`}
+                    >
+                      {selectedSize === myFitSize ? <Check size={11} strokeWidth={2.2} /> : <Ruler size={11} strokeWidth={2} />}
+                      <span>
+                        {selectedSize === myFitSize
+                          ? t(`Chuẩn dáng bạn (${myFitSize})`, `Your Fit (${myFitSize})`)
+                          : t(`Chuẩn dáng bạn: ${myFitSize} · Chọn`, `Your Fit: ${myFitSize} · Pick`)}
+                      </span>
+                    </button>
+                  )}
+                </div>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
@@ -406,14 +483,14 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
                     }`}
                   >
                     <Ruler size={12} strokeWidth={1.6} />
-                    <span>Tính size nhanh</span>
+                    <span>{t('Tính size nhanh', 'Quick Fit')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowSizeGuide((v) => !v)}
                     className="inline-flex items-center gap-1 font-medium text-[#6B6B6A] underline underline-offset-4 hover:text-[#9E1B24]"
                   >
-                    <span>{showSizeGuide ? 'Ẩn bảng đo' : 'Bảng size'}</span>
+                    <span>{showSizeGuide ? t('Ẩn bảng đo', 'Hide Chart') : t('Bảng size', 'Size Chart')}</span>
                   </button>
                 </div>
               </div>
@@ -475,6 +552,7 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
               <div className="flex flex-wrap gap-2.5">
                 {garment.sizes.map((size) => {
                   const active = selectedSize === size;
+                  const isMyFit = myFitSize === size;
                   return (
                     <button
                       key={size}
@@ -482,18 +560,26 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
                       onClick={() => setSelectedSize(size)}
                       onMouseEnter={() => setCursor('pointer')}
                       onMouseLeave={resetCursor}
-                      className={`min-w-[56px] rounded-xl border px-4 py-2.5 text-xs font-semibold tracking-[0.06em] transition-all active:scale-95 ${
+                      className={`relative min-w-[56px] rounded-xl border px-4 py-2.5 text-xs font-semibold tracking-[0.06em] transition-all active:scale-95 ${
                         active
                           ? 'border-[#111111] bg-[#111111] text-[#FFFFFF]'
-                          : 'border-[#111111]/18 bg-transparent text-[#111111] hover:border-[#111111]'
+                          : isMyFit
+                            ? 'border-[#9E1B24]/45 bg-[#9E1B24]/[0.04] text-[#111111] hover:border-[#111111]'
+                            : 'border-[#111111]/18 bg-transparent text-[#111111] hover:border-[#111111]'
                       }`}
                     >
                       {size}
+                      {isMyFit && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#9E1B24]"
+                        />
+                      )}
                     </button>
                   );
                 })}
               </div>
-              <p className="mt-2.5 text-xs text-[#6B6B6A]">{garment.fitNote}</p>
+              <p className="mt-2.5 text-xs text-[#6B6B6A]">{activeGarment.fitNote}</p>
 
               {showSizeGuide && (
                 <div className="mt-4 overflow-hidden rounded-2xl border border-[#111111]/12 bg-[#F4F4F5]/75 p-4 text-xs">
@@ -527,7 +613,7 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
             </div>
 
             {/* Quantity + Actions */}
-            <div className="mt-6 flex items-center gap-3">
+            <div ref={buyActionsRef} className="mt-6 flex items-center gap-3">
               <div className="inline-flex h-12 items-center overflow-hidden rounded-full border border-[#111111]/20 bg-[#FFFFFF]">
                 <button
                   type="button"
@@ -594,22 +680,22 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
             </button>
 
             {/* Technical Material Ledger */}
-            <dl className="mt-7 overflow-hidden rounded-2xl border border-[#111111]/10 bg-[#F4F4F5]/55 px-4 text-xs">
-              <div className="flex justify-between gap-4 border-b border-[#111111]/10 py-3">
-                <dt className="font-medium text-[#6B6B6A]">{t('Chất liệu', 'Composition')}</dt>
-                <dd className="text-right font-medium text-[#111111]">{garment.composition}</dd>
+            <dl className="mt-7 overflow-hidden rounded-2xl border border-[#111111]/10 bg-[#F4F4F5]/80 px-4 text-xs dark:border-white/10 dark:bg-[#16161C]">
+              <div className="flex justify-between gap-4 border-b border-[#111111]/10 py-3 dark:border-white/10">
+                <dt className="font-medium text-[#6B6B6A] dark:text-[#A1A1AA]">{t('Chất liệu', 'Composition')}</dt>
+                <dd className="text-right font-medium text-[#111111] dark:text-[#F4F4F5]">{activeGarment.composition}</dd>
               </div>
-              <div className="flex justify-between gap-4 border-b border-[#111111]/10 py-3">
-                <dt className="font-medium text-[#6B6B6A]">{t('Định lượng vải', 'Fabric Weight')}</dt>
-                <dd className="text-right font-medium text-[#111111]">{garment.weight}</dd>
+              <div className="flex justify-between gap-4 border-b border-[#111111]/10 py-3 dark:border-white/10">
+                <dt className="font-medium text-[#6B6B6A] dark:text-[#A1A1AA]">{t('Định lượng vải', 'Fabric Weight')}</dt>
+                <dd className="text-right font-medium text-[#111111] dark:text-[#F4F4F5]">{activeGarment.weight}</dd>
               </div>
-              <div className="flex justify-between gap-4 border-b border-[#111111]/10 py-3">
-                <dt className="font-medium text-[#6B6B6A]">{t('Màu sắc', 'Colorway')}</dt>
-                <dd className="text-right font-medium text-[#111111]">{activeGarment.colorway}</dd>
+              <div className="flex justify-between gap-4 border-b border-[#111111]/10 py-3 dark:border-white/10">
+                <dt className="font-medium text-[#6B6B6A] dark:text-[#A1A1AA]">{t('Màu sắc', 'Colorway')}</dt>
+                <dd className="text-right font-medium text-[#111111] dark:text-[#F4F4F5]">{activeGarment.colorway}</dd>
               </div>
               <div className="flex justify-between gap-4 py-3">
-                <dt className="font-medium text-[#6B6B6A]">{t('Xuất xứ', 'Origin')}</dt>
-                <dd className="text-right font-medium text-[#111111]">{garment.origin}</dd>
+                <dt className="font-medium text-[#6B6B6A] dark:text-[#A1A1AA]">{t('Xuất xứ', 'Origin')}</dt>
+                <dd className="text-right font-medium text-[#111111] dark:text-[#F4F4F5]">{activeGarment.origin}</dd>
               </div>
             </dl>
 
@@ -631,8 +717,62 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
           </div>
         </div>
 
+        {/* Recently Viewed Horizontal Strip */}
+        {recentlyViewed.length > 0 && (
+          <section
+            data-testid="recently-viewed-strip"
+            className="mt-16 border-t border-[#111111]/12 pt-10"
+          >
+            <div className="mb-5 flex items-baseline justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9E1B24]">
+                  {t('LỊCH SỬ XEM NHANH', 'RECENT HISTORY')}
+                </p>
+                <h2 className="mt-0.5 font-display text-xl font-bold text-[#111111] sm:text-2xl">
+                  {t('Vừa xem gần đây', 'Recently Viewed')}
+                </h2>
+              </div>
+              <span className="text-xs text-[#6B6B6A] tabular-nums">
+                {recentlyViewed.length} {t('mẫu', 'items')}
+              </span>
+            </div>
+
+            <div className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2">
+              {recentlyViewed.map((item) => {
+                const localized = localizeGarment(item, lang);
+                const thumbSrc = localized.angles[0]?.src ?? '';
+                const isCutoutThumb = thumbSrc.startsWith('/cutouts/');
+                return (
+                  <Link
+                    key={item.id}
+                    to={`/san-pham/${item.id}`}
+                    className="group w-[148px] shrink-0 snap-start rounded-2xl border border-[#111111]/10 bg-[#FAFAFA] p-2.5 transition-all hover:border-[#111111]/30 dark:border-white/10 dark:bg-[#16161C] sm:w-[172px]"
+                  >
+                    <div className="studio-stage aspect-[3/4] w-full overflow-hidden rounded-xl border border-[#111111]/6">
+                      <img
+                        src={thumbSrc}
+                        alt={localized.name}
+                        loading="lazy"
+                        className={`h-full w-full transition-transform duration-300 group-hover:scale-105 ${
+                          isCutoutThumb ? 'object-contain p-3' : 'object-cover object-top'
+                        }`}
+                      />
+                    </div>
+                    <p className="mt-2 truncate text-xs font-semibold text-[#111111] dark:text-[#F4F4F5]">
+                      {localized.name}
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-bold tabular-nums text-[#9E1B24]">
+                      {formatVND(localized.price)}
+                    </p>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {/* Related Products */}
-        <section className="mt-24 border-t border-[#111111]/12 pt-14">
+        <section className="mt-20 border-t border-[#111111]/12 pt-14">
           <div className="mb-8 flex items-end justify-between">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9E1B24]">
@@ -656,6 +796,56 @@ export function ProductDetailPage({ onQuickView }: ProductDetailPageProps) {
           </div>
         </section>
       </div>
+
+      {/* Sticky Mobile Add-to-Bag Bar (appears once scrolled past main CTA) */}
+      <AnimatePresence>
+        {showStickyMobileBar && (
+          <motion.div
+            data-testid="mobile-sticky-buy-bar"
+            initial={{ y: 72, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 72, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-0 bottom-0 z-[80] border-t border-[#111111]/12 bg-white/95 px-3.5 py-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] shadow-[0_-10px_28px_rgba(17,17,17,0.1)] backdrop-blur-md dark:border-white/15 dark:bg-[#111116]/95 md:hidden"
+          >
+            <div className="mx-auto flex max-w-lg items-center gap-3">
+              <div className="h-11 w-9 shrink-0 overflow-hidden rounded-lg border border-[#111111]/10 bg-[#F5F5F4] dark:border-white/12 dark:bg-[#1D1D24]">
+                <img
+                  src={currentAngle.src}
+                  alt={activeGarment.name}
+                  className={`h-full w-full ${
+                    isHeroCutout || isHeroTransparentModel
+                      ? 'object-contain p-1'
+                      : 'object-cover object-top'
+                  }`}
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold text-[#111111] dark:text-[#F4F4F5]">
+                  {activeGarment.name}
+                </p>
+                <div className="mt-0.5 flex items-center gap-2 text-[11px]">
+                  <span className="font-bold tabular-nums text-[#9E1B24]">
+                    {formatVND(activeGarment.price)}
+                  </span>
+                  <span className="rounded-full border border-[#111111]/15 px-1.5 py-0.2 text-[10px] font-semibold text-[#52525B] dark:border-white/20 dark:text-[#D4D4D8]">
+                    Size {selectedSize}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-testid="mobile-sticky-add-btn"
+                onClick={() => handleAddMultiple(false)}
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[11px] font-semibold text-white transition-transform hover:bg-[#9E1B24] active:scale-95 dark:bg-[#F4F4F5] dark:text-[#111111]"
+              >
+                <ShoppingBag size={13} strokeWidth={1.8} />
+                <span>{t('Thêm vào giỏ', 'Add to Bag')}</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

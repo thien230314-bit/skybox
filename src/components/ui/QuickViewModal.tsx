@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronLeft, ChevronRight, Check, ShoppingBag, ArrowUpRight } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Check, ShoppingBag, ArrowUpRight, Ruler } from 'lucide-react';
 import { Garment } from '../../types/atelier';
 import { formatVND } from '../../data/atelierData';
 import { MagneticButton } from '../motion/MagneticButton';
@@ -11,6 +11,11 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useModalScrollLock } from '../../hooks/useLenis';
 import { getBaseGarmentId, resolveGarmentVariant } from '../../utils/variantHelper';
 import { localizeCatalogText, localizeGarment } from '../../utils/catalogI18n';
+import {
+  loadSavedBodyProfile,
+  recommendBottomSize,
+  recommendTopSize,
+} from '../../data/bodyFitData';
 import { WishlistHeartButton } from './WishlistHeartButton';
 
 interface QuickViewModalProps {
@@ -49,6 +54,22 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
     () => (garment ? localizeGarment(resolveGarmentVariant(garment, selectedVariantIdx), lang) : null),
     [garment, selectedVariantIdx, lang]
   );
+
+  const savedMyFitSize = useMemo(() => {
+    if (!garment) return null;
+    const profile = loadSavedBodyProfile();
+    if (!profile) return null;
+    const isBottom =
+      garment.category === 'Quần dài & Short' || garment.category === 'Váy & Phụ kiện';
+    if (isBottom) {
+      const rec = recommendBottomSize(profile);
+      if (garment.sizes.includes(rec.numericSize)) return rec.numericSize;
+      if (garment.sizes.includes(rec.alphaSize)) return rec.alphaSize;
+      return null;
+    }
+    const rec = recommendTopSize(profile);
+    return garment.sizes.includes(rec.size) ? rec.size : null;
+  }, [garment]);
 
   useEffect(() => {
     if (!garment) return;
@@ -131,29 +152,35 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
             {/* Left: Interactive Gallery Stage */}
             <div data-fly-scope className="flex min-h-0 flex-col border-b border-[#111111]/10 bg-[#FFFFFF] p-3 md:col-span-6 md:border-b-0 md:border-r md:p-4">
               <div className="studio-stage relative aspect-[3/4] min-h-0 w-full flex-1 overflow-hidden rounded-2xl border border-[#111111]/8 md:aspect-auto">
-                <img
-                  ref={stageImgRef}
-                  key={`${activeGarment.id}-${selectedAngleIdx}-${currentAngle.src}`}
-                  src={currentAngle.src}
-                  alt={`${activeGarment.name} — ${currentAngle.label}`}
-                  style={{
-                    objectPosition:
-                      !isCutout && !isTransparentModel
-                        ? currentAngle.objectPosition ?? '50% 20%'
-                        : undefined,
-                    transform:
-                      currentAngle.scale && currentAngle.scale !== 1
-                        ? `scale(${currentAngle.scale})`
-                        : undefined,
-                  }}
-                  className={`h-full w-full transition-all duration-300 will-change-transform ${
-                    isTransparentModel
-                      ? 'object-contain object-top p-2'
-                      : isCutout
-                      ? 'object-contain p-5'
-                      : 'object-cover object-top'
-                  }`}
-                />
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.img
+                    ref={stageImgRef}
+                    key={`${activeGarment.id}-${selectedAngleIdx}-${currentAngle.src}`}
+                    src={currentAngle.src}
+                    alt={`${activeGarment.name} — ${currentAngle.label}`}
+                    initial={{ opacity: 0.22 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0.22 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    style={{
+                      objectPosition:
+                        !isCutout && !isTransparentModel
+                          ? currentAngle.objectPosition ?? '50% 20%'
+                          : undefined,
+                      transform:
+                        currentAngle.scale && currentAngle.scale !== 1
+                          ? `scale(${currentAngle.scale})`
+                          : undefined,
+                    }}
+                    className={`h-full w-full will-change-transform ${
+                      isTransparentModel
+                        ? 'object-contain object-top p-2'
+                        : isCutout
+                        ? 'object-contain p-5'
+                        : 'object-cover object-top'
+                    }`}
+                  />
+                </AnimatePresence>
 
                 {/* Top-left floating frosted angle indicator */}
                 <div className="pointer-events-none absolute left-3 top-3 z-20 rounded-full border border-[#111111]/12 bg-[#FFFFFF]/88 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#111111] backdrop-blur-md">
@@ -319,15 +346,33 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
 
                 {/* Size Selector */}
                 <div className="mt-4">
-                  <div className="mb-2 flex items-center justify-between text-xs">
-                    <span className="font-semibold uppercase tracking-[0.1em] text-[#111111]">
-                      {t('Chọn size', 'Select Size')}
-                    </span>
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold uppercase tracking-[0.1em] text-[#111111]">
+                        {t('Chọn size', 'Select Size')}
+                      </span>
+                      {savedMyFitSize && (
+                        <button
+                          type="button"
+                          data-testid="quickview-my-fit"
+                          onClick={() => setSelectedSize(savedMyFitSize)}
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold transition-colors active:scale-95 ${
+                            selectedSize === savedMyFitSize
+                              ? 'border-[#9E1B24]/30 bg-[#9E1B24]/10 text-[#9E1B24]'
+                              : 'border-[#111111]/15 bg-[#F4F4F5] text-[#111111] hover:border-[#9E1B24] hover:text-[#9E1B24]'
+                          }`}
+                        >
+                          <Ruler size={10} strokeWidth={2} />
+                          <span>{t(`Chuẩn dáng bạn: ${savedMyFitSize}`, `Your Fit: ${savedMyFitSize}`)}</span>
+                        </button>
+                      )}
+                    </div>
                     <span className="text-[#6B6B6A]">{t('Màu:', 'Color:')} {activeGarment.colorway}</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {activeGarment.sizes.map((size) => {
                       const active = selectedSize === size;
+                      const isMyFit = savedMyFitSize === size;
                       return (
                         <button
                           key={size}
@@ -335,13 +380,21 @@ export function QuickViewModal({ garment, onClose }: QuickViewModalProps) {
                           onClick={() => setSelectedSize(size)}
                           onMouseEnter={() => setCursor('pointer')}
                           onMouseLeave={resetCursor}
-                          className={`min-w-[48px] rounded-xl border px-3.5 py-2 text-xs font-semibold tracking-[0.06em] transition-all active:scale-95 ${
+                          className={`relative min-w-[48px] rounded-xl border px-3.5 py-2 text-xs font-semibold tracking-[0.06em] transition-all active:scale-95 ${
                             active
                               ? 'border-[#111111] bg-[#111111] text-[#FFFFFF]'
-                              : 'border-[#111111]/20 bg-transparent text-[#111111] hover:border-[#111111]'
+                              : isMyFit
+                                ? 'border-[#9E1B24]/45 bg-[#9E1B24]/[0.04] text-[#111111] hover:border-[#111111]'
+                                : 'border-[#111111]/20 bg-transparent text-[#111111] hover:border-[#111111]'
                           }`}
                         >
                           {size}
+                          {isMyFit && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#9E1B24]"
+                            />
+                          )}
                         </button>
                       );
                     })}

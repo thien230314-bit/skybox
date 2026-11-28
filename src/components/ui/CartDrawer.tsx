@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Plus, Minus, Trash2, ArrowRight, Truck } from 'lucide-react';
+import { X, Plus, Minus, Trash2, ArrowRight, Truck, Check } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatVND } from '../../data/atelierData';
@@ -145,11 +145,15 @@ export function CartDrawer() {
             {items.length > 0 && (
               <div className="border-b border-[#111111]/10 bg-[#F5F5F4]/65 px-6 py-3">
                 <div className="flex items-center gap-2 text-xs text-[#111111]">
-                  <Truck size={14} strokeWidth={1.5} className="shrink-0 text-[#9E1B24]" />
+                  {remainingForFreeShip === 0 ? (
+                    <Check size={14} strokeWidth={2} className="shrink-0 text-[#16A34A]" />
+                  ) : (
+                    <Truck size={14} strokeWidth={1.5} className="shrink-0 text-[#9E1B24]" />
+                  )}
                   {remainingForFreeShip === 0 ? (
                     <span className="font-medium">
                       {t('Bạn được ', 'Unlocked ')}{' '}
-                      <strong className="text-[#9E1B24]">
+                      <strong className="text-[#16A34A]">
                         {t('Miễn phí giao hỏa tốc 2H', 'Free 2H Express Delivery')}
                       </strong>
                       !
@@ -163,9 +167,14 @@ export function CartDrawer() {
                   )}
                 </div>
                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#111111]/12">
-                  <div
-                    className="h-full rounded-full bg-[#9E1B24] transition-all duration-300"
-                    style={{ width: `${freeShipPercent}%` }}
+                  <motion.div
+                    data-testid="cart-freeship-bar"
+                    initial={false}
+                    animate={{ scaleX: freeShipPercent / 100 }}
+                    transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+                    className={`h-full w-full origin-left rounded-full ${
+                      remainingForFreeShip === 0 ? 'bg-[#16A34A]' : 'bg-[#9E1B24]'
+                    }`}
                   />
                 </div>
               </div>
@@ -357,9 +366,15 @@ export function CartDrawer() {
                     <span className="text-xs font-semibold uppercase tracking-[0.1em]">
                       {t('Tạm tính', 'Subtotal')}
                     </span>
-                    <span className="font-display text-2xl font-bold tabular-nums text-[#111111]">
+                    <motion.span
+                      key={subtotal}
+                      initial={{ scale: 1.05, opacity: 0.72 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      className="font-display text-2xl font-bold tabular-nums text-[#111111]"
+                    >
                       {formatVND(subtotal)}
-                    </span>
+                    </motion.span>
                   </div>
                 </div>
 

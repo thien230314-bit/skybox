@@ -418,3 +418,18 @@ html.dark .skeleton-bone {
     scroll-behavior: auto !important;
   }
 }
+
+/* Lift corner floating controls above Mobile Sticky Buy Bar on Product Detail pages */
+@media (max-width: 767px) {
+  aside[data-floating-dock='cta'],
+  div:has(> button[aria-label='Cuộn lên đầu trang']),
+  div:has(> button[aria-label='Back to top']) {
+    transition: bottom 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html[data-sticky-buy-bar='1'] aside[data-floating-dock='cta'],
+  html[data-sticky-buy-bar='1'] div:has(> button[aria-label='Cuộn lên đầu trang']),
+  html[data-sticky-buy-bar='1'] div:has(> button[aria-label='Back to top']) {
+    bottom: 5.25rem !important;
+  }
+}

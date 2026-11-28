@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   Check,
   ChevronDown,
   ChevronUp,
   Eye,
+  Minus,
+  Plus,
+  RefreshCw,
   RotateCcw,
   Ruler,
   ShoppingBag,
@@ -203,6 +207,7 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
   );
   const [showAdvancedMeasure, setShowAdvancedMeasure] = useState(false);
   const [outfitAdded, setOutfitAdded] = useState(false);
+  const [outfitSwapIdx, setOutfitSwapIdx] = useState({ top: 0, bottom: 0, shoe: 0 });
 
   const outfitTopImgRef = useRef<HTMLImageElement>(null);
   const outfitBottomImgRef = useRef<HTMLImageElement>(null);
@@ -282,6 +287,27 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
   const shoeRec = useMemo(() => recommendShoeSize(profile), [profile]);
   const matched = useMemo(() => matchProductsToBody(profile), [profile]);
 
+  const activeOutfitSet = useMemo(() => {
+    const top =
+      matched.tops.length > 0
+        ? matched.tops[outfitSwapIdx.top % matched.tops.length]
+        : matched.outfitSet.top;
+    const bottom =
+      matched.bottoms.length > 0
+        ? matched.bottoms[outfitSwapIdx.bottom % matched.bottoms.length]
+        : matched.outfitSet.bottom;
+    const shoe =
+      matched.shoes.length > 0
+        ? matched.shoes[outfitSwapIdx.shoe % matched.shoes.length]
+        : matched.outfitSet.shoe;
+    return {
+      top,
+      bottom,
+      shoe,
+      totalPrice: top.garment.price + bottom.garment.price + shoe.garment.price,
+    };
+  }, [matched, outfitSwapIdx]);
+
   const visibleProducts = useMemo(() => {
     if (activeZone === 'top') return matched.tops;
     if (activeZone === 'bottom') return matched.bottoms;
@@ -294,7 +320,7 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
   }, [activeZone, matched]);
 
   const handleAddOutfitSet = () => {
-    const { top, bottom, shoe } = matched.outfitSet;
+    const { top, bottom, shoe } = activeOutfitSet;
     addToCart(top.garment, top.recommendedSize, false, outfitTopImgRef.current);
     addToCart(bottom.garment, bottom.recommendedSize, false, outfitBottomImgRef.current);
     addToCart(shoe.garment, shoe.recommendedSize, false, outfitShoeImgRef.current);
@@ -402,12 +428,16 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
               </p>
             </div>
             <div className="shrink-0 pl-3 text-right">
-              <span
+              <motion.span
+                key={topRec.size}
+                initial={{ scale: 1.08, opacity: 0.75 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.16, ease: 'easeOut' }}
                 data-testid="rec-top-size"
-                className="font-display text-3xl font-bold tracking-tight"
+                className="inline-block font-display text-3xl font-bold tracking-tight"
               >
                 {topRec.size}
-              </span>
+              </motion.span>
             </div>
           </button>
 
@@ -444,12 +474,16 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
               </p>
             </div>
             <div className="shrink-0 pl-3 text-right">
-              <span
+              <motion.span
+                key={bottomRec.numericSize}
+                initial={{ scale: 1.08, opacity: 0.75 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.16, ease: 'easeOut' }}
                 data-testid="rec-bottom-size"
-                className="font-display text-3xl font-bold tracking-tight tabular-nums"
+                className="inline-block font-display text-3xl font-bold tracking-tight tabular-nums"
               >
                 {bottomRec.numericSize}
-              </span>
+              </motion.span>
             </div>
           </button>
 
@@ -486,12 +520,16 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
               </p>
             </div>
             <div className="shrink-0 pl-3 text-right">
-              <span
+              <motion.span
+                key={shoeRec.size}
+                initial={{ scale: 1.08, opacity: 0.75 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.16, ease: 'easeOut' }}
                 data-testid="rec-shoe-size"
-                className="font-display text-3xl font-bold tracking-tight tabular-nums"
+                className="inline-block font-display text-3xl font-bold tracking-tight tabular-nums"
               >
                 {shoeRec.size}
-              </span>
+              </motion.span>
             </div>
           </button>
         </div>
@@ -500,7 +538,7 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Right Controls First on Mobile via order, or Left Blueprint + Outfit Bar on Desktop */}
           <div className="order-2 space-y-6 lg:order-1 lg:col-span-5">
-            <div className="overflow-hidden rounded-3xl border border-[#111111]/10">
+            <div className="overflow-hidden rounded-3xl border border-[#111111]/10 dark:border-white/10">
               <BodyBlueprintSvg
                 profile={profile}
                 activeZone={activeZone}
@@ -509,10 +547,293 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
                 recommendedBottomSize={bottomRec.numericSize}
                 recommendedShoeSize={shoeRec.size}
               />
+
+              {/* Inline Quick-Adjust Panel inside the Silhouette Card (avoids scrolling back up) */}
+              <div
+                data-testid="blueprint-quick-adjust"
+                className="border-t border-[#111111]/10 bg-white p-3.5 sm:p-4 dark:border-white/10 dark:bg-[#141418]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#52525B] dark:text-[#A1A1AA]">
+                    {t('Chỉnh nhanh ngay tại đây', 'Quick Adjust Here')}
+                  </span>
+
+                  <div className="flex flex-wrap gap-1" role="tablist" aria-label={t('Chọn vùng chỉnh nhanh', 'Quick-adjust zone')}>
+                    {[
+                      { id: 'all' as const, label: t('Tất cả', 'All') },
+                      { id: 'top' as const, label: t('Thân trên', 'Top') },
+                      { id: 'bottom' as const, label: t('Eo & Hông', 'Bottom') },
+                      { id: 'foot' as const, label: t('Bàn chân', 'Foot') },
+                    ].map((zoneTab) => {
+                      const active = activeZone === zoneTab.id;
+                      return (
+                        <button
+                          key={zoneTab.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          data-testid={`quick-zone-${zoneTab.id}`}
+                          onClick={() => handleSelectZone(zoneTab.id)}
+                          className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                            active
+                              ? 'border-[#111111] bg-[#111111] text-white dark:border-[#F4F4F5] dark:bg-[#F4F4F5] dark:!text-[#111111]'
+                              : 'border-[#111111]/12 bg-[#FAFAFA] text-[#52525B] hover:border-[#111111]/40 hover:text-[#111111] dark:border-white/15 dark:bg-[#1D1D24] dark:text-[#D4D4D8] dark:hover:text-white'
+                          }`}
+                        >
+                          {zoneTab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={activeZone}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    className="mt-3 space-y-2.5"
+                  >
+                    {(() => {
+                      type StepperConfig = {
+                        id: string;
+                        label: string;
+                        valueDisplay: string;
+                        value: number;
+                        min: number;
+                        max: number;
+                        step: number;
+                        onChange: (next: number) => void;
+                      };
+
+                      const steppersByZone: Record<BodyZone, StepperConfig[]> = {
+                        all: [
+                          {
+                            id: 'height',
+                            label: t('Chiều cao', 'Height'),
+                            valueDisplay: `${profile.heightCm}cm`,
+                            value: profile.heightCm,
+                            min: 148,
+                            max: 195,
+                            step: 1,
+                            onChange: (v) => handleHeightOrWeightChange('heightCm', v),
+                          },
+                          {
+                            id: 'weight',
+                            label: t('Cân nặng', 'Weight'),
+                            valueDisplay: `${profile.weightKg}kg`,
+                            value: profile.weightKg,
+                            min: 40,
+                            max: 115,
+                            step: 1,
+                            onChange: (v) => handleHeightOrWeightChange('weightKg', v),
+                          },
+                          {
+                            id: 'foot',
+                            label: t('Dài chân', 'Foot'),
+                            valueDisplay: `${profile.footLengthCm.toFixed(1)}cm`,
+                            value: profile.footLengthCm,
+                            min: 22.0,
+                            max: 30.5,
+                            step: 0.2,
+                            onChange: (v) => updateManualField('footLengthCm', Number(v.toFixed(1))),
+                          },
+                        ],
+                        top: [
+                          {
+                            id: 'chest',
+                            label: t('Ngực', 'Chest'),
+                            valueDisplay: `${profile.chestCm}cm`,
+                            value: profile.chestCm,
+                            min: 76,
+                            max: 124,
+                            step: 1,
+                            onChange: (v) => updateManualField('chestCm', v),
+                          },
+                          {
+                            id: 'belly',
+                            label: t('Bụng', 'Belly'),
+                            valueDisplay: `${profile.bellyCm}cm`,
+                            value: profile.bellyCm,
+                            min: 62,
+                            max: 120,
+                            step: 1,
+                            onChange: (v) => updateManualField('bellyCm', v),
+                          },
+                        ],
+                        bottom: [
+                          {
+                            id: 'waist',
+                            label: t('Eo', 'Waist'),
+                            valueDisplay: `${profile.waistCm}cm`,
+                            value: profile.waistCm,
+                            min: 58,
+                            max: 112,
+                            step: 1,
+                            onChange: (v) => updateManualField('waistCm', v),
+                          },
+                          {
+                            id: 'hip',
+                            label: t('Hông', 'Hip'),
+                            valueDisplay: `${profile.hipCm}cm`,
+                            value: profile.hipCm,
+                            min: 80,
+                            max: 124,
+                            step: 1,
+                            onChange: (v) => updateManualField('hipCm', v),
+                          },
+                        ],
+                        foot: [
+                          {
+                            id: 'foot',
+                            label: t('Dài chân', 'Foot'),
+                            valueDisplay: `${profile.footLengthCm.toFixed(1)}cm`,
+                            value: profile.footLengthCm,
+                            min: 22.0,
+                            max: 30.5,
+                            step: 0.2,
+                            onChange: (v) => updateManualField('footLengthCm', Number(v.toFixed(1))),
+                          },
+                        ],
+                      };
+
+                      const steppers = steppersByZone[activeZone];
+                      const gridColsClass =
+                        steppers.length === 3
+                          ? 'grid-cols-1 sm:grid-cols-3'
+                          : steppers.length === 2
+                            ? 'grid-cols-2'
+                            : 'grid-cols-1';
+
+                      return (
+                        <div className={`grid gap-2 ${gridColsClass}`}>
+                          {steppers.map((item) => {
+                            const canDec = item.value > item.min + 1e-6;
+                            const canInc = item.value < item.max - 1e-6;
+                            return (
+                              <div
+                                key={item.id}
+                                className="flex items-center justify-between gap-1.5 rounded-2xl border border-[#111111]/10 bg-[#FAFAFA] px-2.5 py-2 dark:border-white/10 dark:bg-[#1B1B22]"
+                              >
+                                <div className="min-w-0">
+                                  <p className="truncate text-[10px] font-medium uppercase tracking-[0.05em] text-[#6B7280] dark:text-[#A1A1AA]">
+                                    {item.label}
+                                  </p>
+                                  <p
+                                    data-testid={`quick-val-${item.id}`}
+                                    className="text-xs font-bold tabular-nums text-[#111111] dark:text-[#F4F4F5]"
+                                  >
+                                    {item.valueDisplay}
+                                  </p>
+                                </div>
+                                <div className="flex shrink-0 items-center gap-1">
+                                  <button
+                                    type="button"
+                                    data-testid={`quick-dec-${item.id}`}
+                                    disabled={!canDec}
+                                    onClick={() =>
+                                      item.onChange(
+                                        Math.max(item.min, Number((item.value - item.step).toFixed(2)))
+                                      )
+                                    }
+                                    aria-label={t(`Giảm ${item.label}`, `Decrease ${item.label}`)}
+                                    className="flex h-7 w-7 items-center justify-center rounded-full border border-[#111111]/15 bg-white text-[#111111] transition-transform hover:border-[#111111] active:scale-90 disabled:opacity-35 dark:border-white/15 dark:bg-[#27272F] dark:text-[#F4F4F5]"
+                                  >
+                                    <Minus size={12} strokeWidth={2.4} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    data-testid={`quick-inc-${item.id}`}
+                                    disabled={!canInc}
+                                    onClick={() =>
+                                      item.onChange(
+                                        Math.min(item.max, Number((item.value + item.step).toFixed(2)))
+                                      )
+                                    }
+                                    aria-label={t(`Tăng ${item.label}`, `Increase ${item.label}`)}
+                                    className="flex h-7 w-7 items-center justify-center rounded-full border border-[#111111]/15 bg-white text-[#111111] transition-transform hover:border-[#111111] active:scale-90 disabled:opacity-35 dark:border-white/15 dark:bg-[#27272F] dark:text-[#F4F4F5]"
+                                  >
+                                    <Plus size={12} strokeWidth={2.4} />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
+
+                    {/* Zone-Specific Fit / Width Quick Toggles */}
+                    {activeZone !== 'all' && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#111111]/8 bg-[#FAFAFA] px-3 py-2 dark:border-white/10 dark:bg-[#1B1B22]">
+                        <span className="text-[11px] font-semibold text-[#52525B] dark:text-[#A1A1AA]">
+                          {activeZone === 'top'
+                            ? t('Phom áo:', 'Top fit:')
+                            : activeZone === 'bottom'
+                              ? t('Phom quần:', 'Bottom cut:')
+                              : t('Bề ngang:', 'Foot width:')}
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(activeZone === 'top'
+                            ? ([
+                                { id: 'clean', label: t('Ôm gọn', 'Trim') },
+                                { id: 'relaxed', label: t('Thoải mái', 'Relaxed') },
+                                { id: 'boxy', label: t('Rộng boxy', 'Boxy') },
+                              ] as const)
+                            : activeZone === 'bottom'
+                              ? ([
+                                  { id: 'tailored', label: t('Ống đứng', 'Straight') },
+                                  { id: 'wide', label: t('Ống rộng', 'Wide') },
+                                  { id: 'highwaist', label: t('Cạp cao', 'High-Waist') },
+                                ] as const)
+                              : ([
+                                  { id: 'slim', label: t('Thon', 'Narrow') },
+                                  { id: 'standard', label: t('Vừa', 'Standard') },
+                                  { id: 'wide', label: t('Bè (+1)', 'Wide (+1)') },
+                                ] as const)
+                          ).map((opt) => {
+                            const selected =
+                              activeZone === 'top'
+                                ? profile.topFitPref === opt.id
+                                : activeZone === 'bottom'
+                                  ? profile.bottomFitPref === opt.id
+                                  : profile.footWidth === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                data-testid={`quick-opt-${activeZone}-${opt.id}`}
+                                onClick={() => {
+                                  if (activeZone === 'top') {
+                                    updateManualField('topFitPref', opt.id as BodyProfile['topFitPref']);
+                                  } else if (activeZone === 'bottom') {
+                                    updateManualField('bottomFitPref', opt.id as BodyProfile['bottomFitPref']);
+                                  } else {
+                                    handleSelectFootWidth(opt.id as FootWidthType);
+                                  }
+                                }}
+                                className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors active:scale-95 ${
+                                  selected
+                                    ? 'border-[#9E1B24] bg-[#9E1B24] text-white'
+                                    : 'border-[#111111]/12 bg-white text-[#111111] hover:border-[#111111] dark:border-white/15 dark:bg-[#27272F] dark:text-[#F4F4F5]'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </div>
 
             {/* 1-Click Complete Set Matching Calculated Sizes */}
-            <div className="rounded-3xl border border-[#111111]/10 bg-[#FAFAFA] p-5">
+            <div className="rounded-3xl border border-[#111111]/10 bg-[#FAFAFA] p-5 dark:border-white/10 dark:bg-[#141418]">
               <div className="flex items-baseline justify-between gap-2">
                 <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#9E1B24]">
                   {t(
@@ -520,31 +841,75 @@ export function BodyFitPage({ onQuickView }: BodyFitPageProps) {
                     `Tailored Outfit Set (${topRec.size} · ${bottomRec.numericSize} · EU ${shoeRec.size})`
                   )}
                 </p>
-                <span className="text-xs font-bold tabular-nums text-[#111111]">
-                  {formatVND(matched.outfitSet.totalPrice)}
-                </span>
+                <motion.span
+                  key={activeOutfitSet.totalPrice}
+                  initial={{ scale: 1.06, opacity: 0.75 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.16, ease: 'easeOut' }}
+                  data-testid="outfit-total-price"
+                  className="text-xs font-bold tabular-nums text-[#111111] dark:text-[#F4F4F5]"
+                >
+                  {formatVND(activeOutfitSet.totalPrice)}
+                </motion.span>
               </div>
 
               <div className="mt-3 grid grid-cols-3 gap-2.5">
                 {[
-                  { item: matched.outfitSet.top, ref: outfitTopImgRef, label: t('Áo', 'Top') },
-                  { item: matched.outfitSet.bottom, ref: outfitBottomImgRef, label: t('Quần', 'Bottom') },
-                  { item: matched.outfitSet.shoe, ref: outfitShoeImgRef, label: t('Giày', 'Sneaker') },
-                ].map(({ item, ref, label }) => (
+                  {
+                    slot: 'top' as const,
+                    item: activeOutfitSet.top,
+                    ref: outfitTopImgRef,
+                    label: t('Áo', 'Top'),
+                  },
+                  {
+                    slot: 'bottom' as const,
+                    item: activeOutfitSet.bottom,
+                    ref: outfitBottomImgRef,
+                    label: t('Quần', 'Bottom'),
+                  },
+                  {
+                    slot: 'shoe' as const,
+                    item: activeOutfitSet.shoe,
+                    ref: outfitShoeImgRef,
+                    label: t('Giày', 'Sneaker'),
+                  },
+                ].map(({ slot, item, ref, label }) => (
                   <div
-                    key={item.id}
-                    className="rounded-2xl border border-[#111111]/8 bg-white p-2.5 text-center"
+                    key={slot}
+                    className="relative rounded-2xl border border-[#111111]/8 bg-white p-2.5 text-center dark:border-white/10 dark:bg-[#1B1B22]"
                   >
-                    <div className="flex h-16 items-center justify-center">
-                      <img
-                        ref={ref}
-                        src={item.image}
-                        alt={item.title}
-                        className="max-h-full max-w-full object-contain"
-                      />
+                    <button
+                      type="button"
+                      data-testid={`outfit-swap-${slot}`}
+                      onClick={() =>
+                        setOutfitSwapIdx((prev) => ({ ...prev, [slot]: prev[slot] + 1 }))
+                      }
+                      aria-label={t(`Đổi mẫu ${label}`, `Swap ${label}`)}
+                      title={t(`Đổi mẫu ${label} khác`, `Swap ${label}`)}
+                      className="absolute right-1.5 top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-[#111111]/12 bg-[#FAFAFA] text-[#52525B] transition-all hover:border-[#111111] hover:text-[#111111] active:rotate-90 active:scale-90 dark:border-white/15 dark:bg-[#27272F] dark:text-[#D4D4D8] dark:hover:text-white"
+                    >
+                      <RefreshCw size={10.5} strokeWidth={2.2} />
+                    </button>
+                    <div className="flex h-16 items-center justify-center pt-1">
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.img
+                          key={item.id}
+                          ref={ref}
+                          src={item.image}
+                          alt={localizeCatalogText(item.title, lang)}
+                          initial={{ opacity: 0.25, scale: 0.96 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0.25, scale: 0.96 }}
+                          transition={{ duration: 0.16, ease: 'easeOut' }}
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      </AnimatePresence>
                     </div>
-                    <p className="mt-1.5 truncate text-[11px] font-semibold text-[#111111]">
+                    <p className="mt-1.5 truncate text-[10.5px] font-semibold text-[#111111] dark:text-[#F4F4F5]">
                       {label} · Size {item.recommendedSize}
+                    </p>
+                    <p className="mt-0.5 truncate text-[9.5px] text-[#6B7280] dark:text-[#A1A1AA]">
+                      {localizeCatalogText(item.title, lang)}
                     </p>
                   </div>
                 ))}
